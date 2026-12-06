@@ -1,0 +1,3539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASH³ · 周凯欣 3D 魔方交互作品集</title>
+<style>
+:root{
+  --c-white:#FFFFFF;
+  --c-light:#F3F4F0;
+  --c-yellow:#FEF900;
+  --c-sky:#59C3FF;
+  --c-blue:#1B52F8;
+  --c-navy:#002166;
+  --c-dark:#0C0E14;
+  --ui-fg:var(--foreground,#111);
+  --ui-muted:var(--muted-foreground,#666);
+  --ui-border:var(--border,#e5e5e5);
+  --ui-radius:var(--radius,14px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font-sans,-apple-system,"PingFang SC","Helvetica Neue",sans-serif);
+  color:var(--ui-fg);
+  line-height:1.5;
+  font-size:13.5px;
+  -webkit-font-smoothing:antialiased;
+}
+.shell{max-width:1200px;margin:0 auto}
+
+/* Main 16:10 Interactive App Viewport */
+.app{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/10;
+  container-type:inline-size;
+  border-radius:var(--ui-radius);
+  overflow:hidden;
+  background:var(--c-light);
+  color:#141824;
+  border:1px solid rgba(0,33,102,.16);
+  user-select:none;
+  isolation:isolate;
+  transition:background-color .28s ease,color .25s ease;
+}
+.app[data-theme="light"]{background:#F3F4F0;color:#111827}
+.app[data-theme="dark"]{background:#0C0E14;color:#F8FAFC}
+.app[data-theme="blue"]{background:linear-gradient(135deg,#1348F5 0%,#0B31B8 100%);color:#FFFFFF}
+
+/* Subtle dot/grid atmosphere */
+.bg-grid{
+  position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:radial-gradient(rgba(0,33,102,.16) 1px, transparent 1px);
+  background-size:3.2cqw 3.2cqw;
+  transition:opacity .6s;
+}
+.app[data-theme="dark"] .bg-grid{
+  background-image:radial-gradient(rgba(89,195,255,.16) 1px, transparent 1px);
+  opacity:.4;
+}
+.app[data-theme="blue"] .bg-grid{
+  background-image:radial-gradient(rgba(255,255,255,.18) 1px, transparent 1px);
+  opacity:.35;
+}
+
+/* Top Persistent Bar (QIU³-inspired) */
+.topbar{
+  position:absolute;left:2.8cqw;right:2.8cqw;top:2.2cqw;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:1cqw;
+}
+.tb-brand{display:flex;align-items:baseline;gap:.75cqw;cursor:pointer}
+.tb-logo{font-size:1.85cqw;font-weight:900;letter-spacing:-.04em}
+.tb-logo sup{font-size:1.1cqw;color:var(--c-blue);margin-left:.1cqw}
+.app[data-theme="dark"] .tb-logo sup{color:var(--c-yellow)}
+.app[data-theme="blue"] .tb-logo sup{color:var(--c-yellow)}
+.tb-role{font-size:1.05cqw;opacity:.65;font-weight:600}
+
+.tb-pill{
+  display:inline-flex;align-items:center;gap:.8cqw;
+  background:rgba(255,255,255,.94);color:#0F172A;
+  border:1px solid rgba(0,33,102,.12);
+  border-radius:999px;padding:.45cqw 1.25cqw;font-size:1.05cqw;font-weight:750;
+  box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.06);
+}
+.app[data-theme="dark"] .tb-pill{background:rgba(22,28,42,.92);color:#fff;border-color:rgba(255,255,255,.15)}
+.app[data-theme="blue"] .tb-pill{background:rgba(8,36,128,.82);color:#fff;border-color:rgba(255,255,255,.22)}
+.tb-pill i{width:.65cqw;height:.65cqw;border-radius:50%;background:var(--c-blue);display:inline-block}
+.app[data-theme="dark"] .tb-pill i,.app[data-theme="blue"] .tb-pill i{background:var(--c-yellow)}
+.tb-pill span.sep{opacity:.35}
+
+.tb-right{display:flex;align-items:center;gap:.7cqw}
+.tb-status{
+  display:inline-flex;align-items:center;gap:.45cqw;
+  font-size:1cqw;font-weight:700;padding:.38cqw .85cqw;border-radius:999px;
+  background:rgba(254,249,0,.28);border:1px solid rgba(0,33,102,.14);
+}
+.app[data-theme="dark"] .tb-status,.app[data-theme="blue"] .tb-status{
+  background:rgba(254,249,0,.18);border-color:rgba(254,249,0,.38);color:var(--c-yellow);
+}
+.tb-status i{width:.55cqw;height:.55cqw;border-radius:50%;background:#10B981}
+.tb-btn{
+  appearance:none;border:1px solid rgba(0,33,102,.16);background:rgba(255,255,255,.78);
+  color:#0F172A;border-radius:999px;padding:.38cqw .95cqw;font-size:1cqw;font-weight:750;
+  cursor:pointer;transition:transform .15s,background .15s;white-space:nowrap;
+}
+.tb-btn:hover{transform:translateY(-1px)}
+.tb-lang{
+  display:inline-flex;align-items:center;gap:.35cqw;
+  background:#002166;color:#FEF900;border-color:#002166;
+  font-family:Menlo,monospace;letter-spacing:.03em;
+}
+.app[data-theme="dark"] .tb-btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.18)}
+.app[data-theme="blue"] .tb-btn{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.26)}
+.app[data-theme="dark"] .tb-lang,.app[data-theme="blue"] .tb-lang{background:#FEF900;color:#002166;border-color:#FEF900}
+
+/* ========================================================
+   UNIFIED 3D 27-CUBIE ENGINE STAGE (Always Alive!)
+   ======================================================== */
+.stage3d{
+  position:absolute;inset:0;z-index:12;
+  perspective:1150px;
+  perspective-origin:50% 50%;
+  isolation:isolate;
+  overflow:hidden;
+  pointer-events:none;
+}
+.cube-hit{
+  position:absolute;inset:0;z-index:11;cursor:grab;
+}
+.cube-hit:active{cursor:grabbing}
+.rig3d{
+  position:absolute;inset:0;
+  transform-style:preserve-3d;
+}
+
+/* Soft studio floor shadow beneath cube/stairs (GPU transform-only, 0 layout reflow!) */
+.cube-shadow{
+  position:absolute;left:0;top:0;width:29cqw;height:6.5cqw;
+  margin-left:-14.5cqw;margin-top:-3.25cqw;
+  transform:translate3d(53.5cqw, 44cqw, 0);
+  background:radial-gradient(ellipse at center, rgba(0,33,102,.2) 0%, rgba(0,33,102,.06) 46%, transparent 72%);
+  pointer-events:none;z-index:5;will-change:transform,opacity;
+  transition:transform .65s cubic-bezier(.16,1,.3,1),opacity .4s ease;
+}
+.app[data-theme="dark"] .cube-shadow{background:radial-gradient(ellipse at center, rgba(89,195,255,.16) 0%, transparent 70%)}
+.app[data-theme="blue"] .cube-shadow{background:radial-gradient(ellipse at center, rgba(0,15,65,.32) 0%, transparent 72%)}
+
+/* Spiral staircase central pole & cute 3D character (visible only in FACE 05) */
+.stair-pole{
+  position:absolute;left:28%;top:50%;width:.7cqw;height:36cqw;
+  margin-left:-.35cqw;margin-top:-18cqw;border-radius:999px;
+  background:linear-gradient(to bottom,#002166,#1E3A8A,#001440);
+  box-shadow:.3cqw 0 1cqw rgba(0,33,102,.25);
+  opacity:0;transform:scaleY(.2);
+  transition:opacity .55s ease,transform .7s cubic-bezier(.16,1,.3,1);
+  z-index:11;pointer-events:none;
+}
+.stair-pole.show{opacity:1;transform:scaleY(1)}
+
+/* Cute minimalist 3D block character standing on active stair */
+.walker{
+  position:absolute;left:50%;top:50%;width:3.2cqw;height:5.4cqw;
+  margin-left:-1.6cqw;margin-top:-5.4cqw;
+  z-index:26;pointer-events:none;opacity:0;
+  transition:opacity .45s ease;
+}
+.walker.show{opacity:1}
+.wk-head{
+  width:2.3cqw;height:2.3cqw;margin:0 auto;border-radius:.8cqw;
+  background:linear-gradient(145deg,#1E293B,#001440);
+  box-shadow:inset -.3cqw -.3cqw .5cqw rgba(0,0,0,.4),inset .3cqw .3cqw .5cqw rgba(89,195,255,.35),0 .4cqw .8cqw rgba(0,0,0,.22);
+  position:relative;
+}
+.wk-head::before,.wk-head::after{
+  content:"";position:absolute;top:.85cqw;width:.32cqw;height:.48cqw;border-radius:99px;background:var(--c-yellow);
+}
+.wk-head::before{left:.55cqw}.wk-head::after{right:.55cqw}
+.wk-body{
+  width:1.85cqw;height:2.1cqw;margin:.18cqw auto 0;border-radius:.55cqw;
+  background:linear-gradient(145deg,#002166,#1B52F8);
+  box-shadow:inset .25cqw .25cqw .4cqw rgba(255,255,255,.25);
+}
+.wk-legs{display:flex;justify-content:center;gap:.35cqw;margin-top:.12cqw}
+.wk-legs i{width:.58cqw;height:.78cqw;border-radius:.25cqw;background:#0F172A;display:block}
+.walker.hop .wk-head,.walker.hop .wk-body{animation:hop .42s cubic-bezier(.25,.9,.35,1.2)}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-1.2cqw)}}
+
+/* Each of the 27 3D Cubies */
+.cubie{
+  position:absolute;
+  left:50%;top:50%;
+  width:7.2cqw;height:7.2cqw;
+  margin-left:-3.6cqw;margin-top:-3.6cqw;
+  transform-style:preserve-3d;
+  -webkit-transform-style:preserve-3d;
+  will-change:transform;
+}
+.cface{
+  position:absolute;inset:0;
+  border-radius:.68cqw;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  background:#111622;
+  padding:.28cqw;
+  display:flex;align-items:stretch;justify-content:stretch;
+  border:1px solid rgba(255,255,255,.08);
+}
+.cface .sticker{
+  flex:1;border-radius:.48cqw;overflow:hidden;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:900;text-align:center;line-height:1.05;
+  border:1px solid rgba(255,255,255,.16);
+}
+.cface .sticker img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.cface .sticker .st-txt{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%}
+
+/* Bespoke 3x3 Graphic Mosaic Tile inside FACE 02 (No sliced faces — crisp covers + typographic & pure color tiles!) */
+.cface .sticker .tile-img-wrap{
+  position:absolute;inset:0;z-index:6;overflow:hidden;opacity:0;pointer-events:none;
+  transition:opacity .35s ease;background:#0D121D;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.cface .sticker .tile-img-wrap.active{opacity:1}
+.cface .sticker .tile-img-wrap img{
+  width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block;
+}
+.cface .sticker .tile-img-wrap.tm-sq{background:#090D18;padding:.18cqw}
+.cface .sticker .tile-img-wrap.tm-sq img{object-fit:contain;object-position:center}
+.cface .sticker .tile-img-wrap.tm-blue{background:#1B52F8;color:#FFFFFF}
+.cface .sticker .tile-img-wrap.tm-yellow{background:#FEF900;color:#002166}
+.cface .sticker .tile-img-wrap.tm-sky{background:#59C3FF;color:#002166}
+.cface .sticker .tile-img-wrap.tm-navy{background:#002166;color:#FEF900}
+.cface .sticker .tile-img-wrap .tm-ch{
+  font-size:3.1cqw;font-weight:900;line-height:1;letter-spacing:-.04em;
+}
+.cface .sticker .tile-img-wrap .tm-ch.en{font-size:1.85cqw;letter-spacing:-.02em}
+.cface .sticker .tile-img-wrap .tm-k{
+  font-size:1.38cqw;font-weight:900;line-height:1.08;letter-spacing:-.02em;
+}
+.cface .sticker .tile-img-wrap .tm-s{
+  font-size:.76cqw;font-weight:800;opacity:.82;margin-top:.16cqw;font-family:Menlo,monospace;
+}
+
+/* Sticker 4-color themes */
+.st-white{background:#FFFFFF;color:#002166}
+.st-blue{background:#1B52F8;color:#FFFFFF}
+.st-sky{background:#59C3FF;color:#002166}
+.st-yellow{background:#FEF900;color:#002166}
+.st-navy{background:#002166;color:#FEF900}
+.st-dark{background:#151A26;color:#59C3FF;border:1px solid rgba(89,195,255,.22)}
+.st-big{font-size:2.7cqw;letter-spacing:-.04em}
+.st-mid{font-size:1.55cqw;letter-spacing:-.02em}
+.st-sm{font-size:1.15cqw;font-weight:850}
+.st-sub{font-size:.78cqw;opacity:.75;margin-top:.2cqw;font-family:Menlo,monospace}
+
+/* Mode overrides on cubie faces (0 padding/radius reflows — instant GPU-friendly theme swap!) */
+.app[data-face="2"] .cface{background:#090C13;border-color:rgba(255,255,255,.14)}
+.app[data-face="2"] .cface .sticker > .st-txt{opacity:0 !important}
+.app[data-face="3"] .cface{background:#C8DCFF}
+.app[data-face="3"] .cface .sticker{background:#F0F6FF;color:transparent}
+.app[data-face="3"] .cface .sticker > *{opacity:0 !important}
+.app[data-face="3"] .cubie.bar-hi .cface .sticker{background:#FEF900}
+.app[data-face="4"] .cface{background:#12347A}
+.app[data-face="4"] .cface .sticker > *{opacity:0 !important}
+.app[data-face="4"] .cubie.st-c0 .cface .sticker{background:#1B52F8;color:transparent}
+.app[data-face="4"] .cubie.st-c1 .cface .sticker{background:#59C3FF;color:transparent}
+.app[data-face="4"] .cubie.st-c2 .cface .sticker{background:#E8F838;color:transparent}
+.app[data-face="4"] .cubie.st-active .cface .sticker{background:#FEF900}
+
+/* ========================================================
+   OVERLAY CONTENT PANELS (6 FACES)
+   ======================================================== */
+.panel{
+  position:absolute;inset:0;z-index:20;pointer-events:none;
+  visibility:hidden;
+  opacity:0;transform:translateY(1.6cqw);
+  transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .55s cubic-bezier(.16,1,.3,1),visibility 0s linear .5s;
+}
+.panel.active{
+  opacity:1;transform:translateY(0);
+  visibility:visible;z-index:25;
+  transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .55s cubic-bezier(.16,1,.3,1),visibility 0s;
+}
+.panel.active .interactive{pointer-events:auto}
+
+/* --- COVER: Playable Cube Cover Page (Clean editorial hierarchy) --- */
+.f1-left{
+  position:absolute;left:3.4cqw;top:50%;transform:translateY(-54%);
+  max-width:30cqw;
+}
+.f1-name{
+  font-size:4.6cqw;font-weight:900;letter-spacing:-.035em;line-height:1.02;color:#002166;
+}
+.f1-roles{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.45cqw .75cqw;
+  font-size:1.38cqw;font-weight:800;color:#1B52F8;margin-top:1.05cqw;line-height:1.35;
+}
+.f1-roles i{font-style:normal;opacity:.38;font-weight:400}
+.f1-edu{
+  font-size:1.28cqw;font-weight:750;color:#002166;margin-top:1.1cqw;line-height:1.45;
+}
+.f1-perf{
+  font-size:1.22cqw;font-weight:650;color:rgba(0,33,102,.76);margin-top:.55cqw;line-height:1.55;
+}
+.f1-perf b{color:#002166;font-weight:850}
+.f1-enter{
+  margin-top:1.8cqw;appearance:none;border:0;cursor:pointer;
+  background:#002166;color:var(--c-yellow);border-radius:999px;
+  padding:.68cqw 1.6cqw;font-size:1.18cqw;font-weight:850;
+  box-shadow:0 .6cqw 1.6cqw rgba(0,33,102,.18);
+  transition:transform .18s,background .18s;
+}
+.f1-enter:hover{transform:translateY(-1.5px);background:#002d8c}
+
+.f1-legend{
+  position:absolute;right:3.2cqw;top:50%;transform:translateY(-52%);
+  display:flex;flex-direction:column;gap:.8cqw;
+}
+.f1-leg-h{font-size:.98cqw;font-weight:750;color:rgba(0,33,102,.48);letter-spacing:.08em;margin-bottom:.2cqw}
+.f1-leg-item{
+  display:flex;align-items:center;gap:.8cqw;font-size:1.18cqw;font-weight:750;color:#002166;
+  cursor:pointer;padding:.38cqw .75cqw;border-radius:.6cqw;transition:background .18s,transform .18s;
+}
+.f1-leg-item:hover{background:rgba(89,195,255,.22);transform:translateX(-.3cqw)}
+.f1-leg-item i{
+  width:1.8cqw;height:1.8cqw;border-radius:.44cqw;display:grid;place-items:center;
+  font-style:normal;font-size:.95cqw;font-weight:900;
+}
+
+/* Subordinate, quiet cube-play bar separated cleanly at the bottom */
+.f1-playbar{
+  position:absolute;left:50%;bottom:6.3cqw;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.55cqw;
+}
+.f1-actions{display:flex;align-items:center;gap:.55cqw}
+.f1-act{
+  appearance:none;border:1px solid rgba(0,33,102,.14);background:rgba(255,255,255,.92);
+  color:rgba(0,33,102,.82);border-radius:999px;padding:.36cqw .95cqw;font-size:.96cqw;font-weight:750;
+  cursor:pointer;
+  transition:transform .15s,background .15s,border-color .15s;
+}
+.f1-act:hover{transform:translateY(-1px);background:#fff;border-color:rgba(0,33,102,.3);color:#002166}
+.f1-playnote{
+  display:flex;align-items:center;gap:.65cqw;
+  font-size:.92cqw;color:rgba(0,33,102,.5);font-weight:600;white-space:nowrap;
+}
+.f1-playnote b{
+  font-family:Menlo,monospace;font-size:1.05cqw;font-weight:850;color:rgba(0,33,102,.72);
+  font-variant-numeric:tabular-nums;
+}
+
+/* --- 01: About Me --- */
+.f2-right{
+  position:absolute;right:3.4cqw;top:12.5%;bottom:11%;width:52%;
+  display:flex;flex-direction:column;justify-content:center;gap:1.15cqw;
+}
+.f2-id{display:flex;align-items:center;gap:1.25cqw}
+.f2-av{
+  width:5.8cqw;height:5.8cqw;flex:none;border-radius:50%;overflow:hidden;
+  border:2.5px solid var(--c-blue);box-shadow:0 .4cqw 1.2cqw rgba(27,82,248,.18);
+}
+.f2-av img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.f2-id-text{display:flex;flex-direction:column;justify-content:center;gap:.32cqw;min-width:0}
+.f2-id-text b{display:block;font-size:1.72cqw;font-weight:900;line-height:1.15;color:#002166;letter-spacing:-.02em}
+.f2-id-text span{display:block;font-size:1.06cqw;line-height:1.3;color:rgba(0,33,102,.68);font-weight:650}
+
+.f2-edu{
+  display:grid;grid-template-columns:1fr 1fr;gap:.85cqw;
+}
+.f2-edu-card{
+  background:rgba(255,255,255,.88);border:1px solid rgba(0,33,102,.12);
+  border-left:.32cqw solid var(--c-blue);border-radius:.75cqw;
+  padding:.68cqw .95cqw;
+}
+.f2-edu-card.alt{border-left-color:var(--c-sky)}
+.f2-edu-card b{display:block;font-size:1.12cqw;font-weight:850;color:#002166;line-height:1.25}
+.f2-edu-card span{display:block;font-size:.93cqw;color:#1B52F8;margin-top:.18cqw;font-weight:700}
+.f2-edu-card small{display:block;font-size:.86cqw;color:rgba(0,33,102,.6);margin-top:.18cqw;line-height:1.35;font-weight:550}
+
+.f2-bio{font-size:1.34cqw;font-weight:720;line-height:1.58;color:#0F172A}
+.f2-bio em{font-style:normal;color:var(--c-blue)}
+.f2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.95cqw}
+.f2-st{
+  background:#fff;border:1px solid rgba(0,33,102,.12);border-radius:.95cqw;
+  padding:1.05cqw 1.2cqw;
+}
+.f2-st.dark{background:#0F172A;color:#fff;border-color:#0F172A}
+.f2-st b{display:block;font-size:2.28cqw;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.f2-st.dark b{color:var(--c-yellow)}
+.f2-st span{display:block;font-size:.98cqw;opacity:.68;margin-top:.3cqw;font-weight:650}
+.f2-tags{display:flex;flex-wrap:wrap;gap:.5cqw}
+.f2-tags i{
+  font-style:normal;font-size:.98cqw;font-weight:750;padding:.26cqw .8cqw;border-radius:999px;
+  background:#fff;border:1px solid rgba(0,33,102,.15);color:#002166;
+}
+.f2-tags i.b{background:var(--c-sky);border-color:var(--c-sky)}
+.f2-tags i.y{background:var(--c-yellow);border-color:var(--c-yellow)}
+
+/* --- 02: Dark 3x3 Project Showcase + Interactive Deep-Dive Detail View --- */
+.f3-left{
+  position:absolute;left:3.4cqw;top:14%;bottom:11%;width:43%;color:#F8FAFC;
+  display:flex;flex-direction:column;justify-content:center;gap:1.15cqw;
+  transition:opacity .28s ease,transform .45s cubic-bezier(.16,1,.3,1),visibility 0s linear 0s;
+}
+.f3-left.hidden-overview{opacity:0;visibility:hidden;transform:translateX(-3cqw);pointer-events:none !important;transition:opacity .22s ease,transform .4s ease,visibility 0s linear .22s}
+.f3-eyebrow{font-family:Menlo,monospace;font-size:.98cqw;color:var(--c-sky);letter-spacing:.12em}
+.f3-title{font-size:2.75cqw;font-weight:900;line-height:1.12;letter-spacing:-.02em}
+.f3-sub{font-size:1.12cqw;color:rgba(255,255,255,.74);line-height:1.52}
+.f3-metric-row{display:flex;flex-direction:column;align-items:flex-start;gap:.24cqw;margin:.15cqw 0}
+.f3-metric{font-size:2.08cqw;font-weight:900;color:var(--c-yellow);font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.f3-mlbl{font-size:1.02cqw;color:rgba(255,255,255,.68);line-height:1.35}
+.f3-list{display:flex;flex-direction:column;gap:.5cqw;margin-top:.25cqw}
+.f3-item{
+  display:flex;align-items:center;justify-content:space-between;gap:.9cqw;
+  padding:.68cqw 1.05cqw;border-radius:.72cqw;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.f3-item:hover{background:rgba(89,195,255,.14);transform:translateX(.35cqw)}
+.f3-item.on{background:rgba(27,82,248,.28);border-color:var(--c-sky)}
+.f3-item b{font-size:1.15cqw;font-weight:800}
+.f3-item span{font-size:.98cqw;color:var(--c-yellow);font-family:Menlo,monospace;font-weight:700;white-space:nowrap}
+.f3-open-btn{
+  width:fit-content;margin-top:.3cqw;appearance:none;border:0;cursor:pointer;
+  background:var(--c-yellow);color:#002166;border-radius:999px;
+  padding:.55cqw 1.35cqw;font-size:1.08cqw;font-weight:850;
+  box-shadow:0 .5cqw 1.4cqw rgba(254,249,0,.22);transition:transform .18s;
+}
+.f3-open-btn:hover{transform:translateY(-1.5px)}
+
+/* Clickable overlay directly on top of the 3x3 Rubik's tile mosaic on the right */
+.f3-mosaic-hit{
+  position:absolute;right:8.5cqw;top:17.5%;width:36cqw;height:59%;
+  z-index:26;cursor:pointer;border-radius:1.4cqw;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:1.6cqw;
+  transition:opacity .35s ease;
+}
+.f3-mosaic-hit.hidden-overview{opacity:0;visibility:hidden;pointer-events:none !important}
+.f3-mosaic-badge{
+  background:rgba(12,14,20,.92);color:#FEF900;
+  border:1px solid rgba(254,249,0,.5);
+  border-radius:999px;padding:.45cqw 1.25cqw;font-size:1.05cqw;font-weight:800;
+  box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.45);
+  transition:transform .2s,background .2s,color .2s;
+}
+.f3-mosaic-hit:hover .f3-mosaic-badge{transform:scale(1.06);background:#FEF900;color:#002166}
+.f3-hint{
+  position:absolute;right:3.4cqw;bottom:10.5%;font-size:1cqw;color:rgba(255,255,255,.52);
+  font-family:Menlo,monospace;transition:opacity .25s;
+}
+.f3-hint.hidden-overview{opacity:0;visibility:hidden}
+
+/* Deep-Dive Detail Overlay: Left 2/3 darkened over 9-tile cube wall + Right 1/3 breakdown */
+.f3-detail{
+  position:absolute;inset:0;z-index:30;pointer-events:none;
+  opacity:0;visibility:hidden;
+  transition:opacity .5s cubic-bezier(.16,1,.3,1),visibility 0s linear .5s;
+}
+.f3-detail.open{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transition:opacity .5s cubic-bezier(.16,1,.3,1),visibility 0s;
+}
+/* Left 2/3 darkened gallery stage floating on top of the expanded 9-tile cube backdrop */
+.f3-det-left{
+  position:absolute;left:2.4cqw;top:11.5%;bottom:10.5%;width:61.5%;
+  background:rgba(7,10,18,.88);
+  border:1px solid rgba(89,195,255,.24);border-radius:1.3cqw;
+  padding:1.4cqw;display:flex;flex-direction:column;gap:.95cqw;
+  transform:translateX(3cqw) scale(.97);
+  transition:transform .6s cubic-bezier(.16,1,.3,1);
+}
+.f3-detail.open .f3-det-left{transform:translateX(0) scale(1)}
+.f3-det-lhead{
+  display:flex;align-items:center;justify-content:space-between;gap:1cqw;
+  font-size:1.02cqw;color:rgba(255,255,255,.72);font-family:Menlo,monospace;
+}
+.f3-det-lhead b{color:var(--c-yellow);font-family:inherit}
+.f3-gallery{
+  flex:1;min-height:0;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
+  gap:.95cqw;
+}
+/* 5-Card Bento Grid (Row 1: 3 vertical video covers; Row 2: 2 wide feature cards) */
+.f3-gallery.count-5{
+  grid-template-columns:repeat(6,1fr);
+  grid-template-rows:1.08fr .92fr;
+}
+.f3-gallery.count-5 .f3-gcard:nth-child(-n+3){grid-column:span 2}
+.f3-gallery.count-5 .f3-gcard:nth-child(n+4){grid-column:span 3}
+
+/* 4-Card Bento Grid (Row 1: 3 vertical video covers; Row 2: 1 full-width profile banner) */
+.f3-gallery.count-4{
+  grid-template-columns:repeat(6,1fr);
+  grid-template-rows:1.22fr .78fr;
+}
+.f3-gallery.count-4 .f3-gcard:nth-child(-n+3){grid-column:span 2}
+.f3-gallery.count-4 .f3-gcard:nth-child(4){grid-column:span 6}
+
+/* 3-Card Tall Showcase Grid (Wang Xufeng: 3 flagship playable videos side-by-side) */
+.f3-gallery.count-3{
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:1fr;
+}
+.f3-gallery.count-3 .f3-gcard.vid-sq{padding:2.8cqw .4cqw 3.8cqw}
+
+/* 3-Card Bento Grid (Project 04: Row 1 = 2 portrait works; Row 2 = 1 full-width landscape pitch) */
+.f3-gallery.count-3-bento{
+  grid-template-columns:repeat(2,1fr);
+  grid-template-rows:1.18fr .82fr;
+}
+.f3-gallery.count-3-bento .f3-gcard:nth-child(3){grid-column:span 2}
+.f3-gallery.count-3-bento .f3-ws-thumb{flex:0 0 40%}
+
+/* 4-Card 2x2 Grid (Fallback) */
+.f3-gallery.count-4-grid{
+  grid-template-columns:repeat(2,1fr);
+  grid-template-rows:repeat(2,1fr);
+}
+
+.f3-gcard{
+  position:relative;border-radius:.85cqw;overflow:hidden;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s;
+  display:flex;flex-direction:column;
+}
+.f3-gcard:hover{transform:translateY(-.3cqw);border-color:var(--c-yellow);box-shadow:0 .8cqw 2cqw rgba(0,0,0,.45)}
+.f3-gcard img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.f3-gcard.vid-sq{background:#090D18;padding:2.55cqw .3cqw 3.15cqw;align-items:center;justify-content:center}
+.f3-gcard.vid-sq img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:.38cqw}
+.f3-gcard.contain{background:#0E1526;align-items:center;justify-content:center;padding:.5cqw .5cqw 3.15cqw}
+.f3-gcard.contain img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:.45cqw}
+.f3-gcard.strip{background:linear-gradient(155deg,#15203A,#0B1120);align-items:center;justify-content:center;padding:1.8cqw .65cqw 3.25cqw}
+.f3-gcard.strip img{width:100%;height:auto;max-height:100%;object-fit:contain;border-radius:.45cqw;box-shadow:0 .45cqw 1.3cqw rgba(0,0,0,.5)}
+.f3-strip-tag{
+  position:absolute;left:.65cqw;top:.55cqw;z-index:4;
+  font-family:Menlo,monospace;font-size:.76cqw;font-weight:800;letter-spacing:.04em;
+  color:var(--c-yellow);background:rgba(10,16,32,.9);border:1px solid rgba(254,249,0,.45);
+  border-radius:999px;padding:.16cqw .58cqw;
+}
+.f3-strip-tag.sky{color:var(--c-sky);border-color:rgba(89,195,255,.5)}
+.f3-play-dot{
+  position:absolute;right:.65cqw;top:.55cqw;z-index:4;
+  width:2.1cqw;height:2.1cqw;border-radius:50%;
+  background:rgba(12,16,28,.8);border:1.5px solid rgba(254,249,0,.7);color:var(--c-yellow);
+  display:grid;place-items:center;font-size:.82cqw;padding-left:.14cqw;
+  transition:transform .2s,background .2s,color .2s;
+}
+.f3-gcard:hover .f3-play-dot{transform:scale(1.12);background:var(--c-yellow);color:#002166}
+
+/* Wide horizontal split card used on Row 2 of 5-card bento */
+.f3-gcard.wide-split{
+  flex-direction:row;align-items:stretch;
+  background:linear-gradient(145deg,#121B30,#0A101E);
+}
+.f3-ws-thumb{
+  position:relative;flex:0 0 42%;height:100%;overflow:hidden;background:#090D18;
+}
+.f3-ws-thumb img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.f3-ws-thumb.contain-dark{
+  display:flex;align-items:center;justify-content:center;padding:.75cqw;
+  background:linear-gradient(155deg,#17233E,#0B1120);
+}
+.f3-ws-thumb.contain-dark img{
+  width:100%;height:auto;max-height:100%;object-fit:contain;
+  background:#fff;padding:.28cqw;border-radius:.5cqw;box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.45);
+}
+.f3-gallery.count-4 .f3-ws-thumb{flex:0 0 40%}
+.f3-ws-body{
+  flex:1;min-width:0;padding:.85cqw 1cqw;
+  display:flex;flex-direction:column;justify-content:center;gap:.38cqw;color:#fff;
+}
+.f3-ws-tag{
+  width:fit-content;font-family:Menlo,monospace;font-size:.75cqw;font-weight:800;
+  padding:.14cqw .55cqw;border-radius:999px;
+  background:rgba(89,195,255,.16);color:var(--c-sky);border:1px solid rgba(89,195,255,.38);
+}
+.f3-ws-tag.y{background:rgba(254,249,0,.15);color:var(--c-yellow);border-color:rgba(254,249,0,.4)}
+.f3-ws-title{font-size:1.06cqw;font-weight:850;line-height:1.25;color:#fff}
+.f3-ws-metric{font-size:1.45cqw;font-weight:900;color:var(--c-yellow);line-height:1.1}
+.f3-ws-sub{font-size:.82cqw;color:rgba(255,255,255,.68);line-height:1.35}
+.f3-ws-cta{font-size:.8cqw;font-weight:800;color:var(--c-sky);margin-top:.12cqw}
+.f3-ws-mini{
+  margin-top:.18cqw;border-radius:.42cqw;overflow:hidden;
+  background:#fff;padding:.22cqw;max-height:3.6cqw;
+}
+.f3-ws-mini img{width:100%;height:auto;max-height:3.2cqw;object-fit:contain;display:block}
+
+.f3-gcap{
+  position:absolute;left:0;right:0;bottom:0;
+  background:linear-gradient(to top,rgba(5,8,16,.94) 0%,rgba(5,8,16,.66) 72%,transparent 100%);
+  padding:1.4cqw .75cqw .55cqw;color:#fff;font-size:.92cqw;font-weight:750;line-height:1.25;
+}
+.f3-gcap small{display:block;font-size:.79cqw;color:var(--c-sky);font-weight:650;margin-top:.08cqw}
+
+/* Clean A / B / C / D placeholder card */
+.f3-gcard.slot{
+  border:1.5px dashed rgba(89,195,255,.45);background:rgba(16,24,44,.68);
+  align-items:center;justify-content:center;text-align:center;padding:1cqw;cursor:default;
+}
+.f3-gcard.slot:hover{transform:none;border-color:var(--c-yellow);box-shadow:none}
+.f3-slot-letter{
+  width:3.8cqw;height:3.8cqw;border-radius:50%;
+  background:rgba(254,249,0,.15);border:1.5px solid var(--c-yellow);color:var(--c-yellow);
+  display:grid;place-items:center;font-family:Menlo,monospace;font-size:1.8cqw;font-weight:900;
+  margin-bottom:.65cqw;
+}
+.f3-slot-label{font-size:.98cqw;font-weight:750;color:#fff;line-height:1.3}
+.f3-slot-sub{font-size:.82cqw;color:rgba(255,255,255,.55);margin-top:.25cqw}
+
+/* Right 1/3 Detailed Explanation Sidebar */
+.f3-det-right{
+  position:absolute;right:2.4cqw;top:11.5%;bottom:10.5%;width:32.2%;
+  background:rgba(14,18,28,.96);
+  border:1px solid rgba(255,255,255,.14);border-radius:1.3cqw;
+  padding:1.5cqw 1.6cqw;color:#F8FAFC;
+  display:flex;flex-direction:column;gap:.95cqw;overflow-y:auto;
+  transform:translateX(3cqw);
+  transition:transform .6s cubic-bezier(.16,1,.3,1);
+}
+.f3-detail.open .f3-det-right{transform:translateX(0)}
+.f3-det-nav{display:flex;align-items:center;justify-content:space-between;gap:.6cqw}
+.f3-back{
+  appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);
+  color:#fff;border-radius:999px;padding:.35cqw .95cqw;font-size:.98cqw;font-weight:750;
+  cursor:pointer;transition:background .18s,color .18s;
+}
+.f3-back:hover{background:var(--c-yellow);color:#002166;border-color:var(--c-yellow)}
+.f3-mini-tabs{display:flex;gap:.35cqw}
+.f3-mini-tabs button{
+  appearance:none;border:1px solid rgba(255,255,255,.18);background:transparent;color:rgba(255,255,255,.7);
+  border-radius:.45cqw;padding:.24cqw .55cqw;font-family:Menlo,monospace;font-size:.9cqw;font-weight:800;cursor:pointer;
+}
+.f3-mini-tabs button.on{background:var(--c-sky);color:#002166;border-color:var(--c-sky)}
+.f3-det-title{font-size:1.72cqw;font-weight:900;line-height:1.2}
+.f3-det-kpis{display:flex;gap:.55cqw;flex-wrap:wrap}
+.f3-det-kpis span{
+  font-size:.92cqw;font-weight:800;padding:.24cqw .7cqw;border-radius:999px;
+  background:rgba(254,249,0,.16);color:var(--c-yellow);border:1px solid rgba(254,249,0,.35);
+}
+.f3-det-sec{border-top:1px solid rgba(255,255,255,.1);padding-top:.75cqw}
+.f3-det-sec h4{font-size:.98cqw;color:var(--c-sky);font-weight:800;margin-bottom:.32cqw;letter-spacing:.04em}
+.f3-det-sec p{font-size:1.02cqw;color:rgba(255,255,255,.84);line-height:1.58}
+
+/* Split Media Inspector Modal (Enlarged Cover/Video/Dual-Image + Right-Side Commentary & Companion Proof) */
+.lightbox{
+  position:absolute;inset:0;z-index:70;
+  background:rgba(4,7,14,.86);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  padding:2.6cqw;opacity:0;pointer-events:none;transition:opacity .24s ease;
+}
+.lightbox.open{opacity:1;pointer-events:auto}
+.lb-shell{
+  position:relative;width:89cqw;height:84%;max-height:84%;
+  background:rgba(14,19,32,.97);border:1px solid rgba(89,195,255,.28);
+  border-radius:1.4cqw;box-shadow:0 2.4cqw 6cqw rgba(0,0,0,.65);
+  display:grid;grid-template-columns:1.12fr 1fr;overflow:hidden;
+  transform:scale(.97);transition:transform .28s cubic-bezier(.16,1,.3,1);
+}
+.lightbox.open .lb-shell{transform:scale(1)}
+.lb-close{
+  position:absolute;right:1.25cqw;top:1.1cqw;z-index:12;
+  appearance:none;border:1px solid rgba(255,255,255,.26);
+  background:rgba(15,23,42,.82);color:#fff;border-radius:999px;
+  padding:.34cqw 1cqw;font-size:.98cqw;font-weight:800;cursor:pointer;
+  transition:background .18s,color .18s;
+}
+.lb-close:hover{background:var(--c-yellow);color:#002166;border-color:var(--c-yellow)}
+
+/* Left Media Stage (Cover + Play button / Real Video / Dual Images / Single Image) */
+.lb-media{
+  position:relative;background:#070B14;height:100%;min-height:0;
+  display:flex;align-items:center;justify-content:center;padding:1.4cqw;overflow:hidden;
+  border-right:1px solid rgba(255,255,255,.1);
+}
+.lb-stage-single{
+  position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+}
+.lb-stage-single.is-vid{
+  flex-direction:column;gap:.75cqw;
+}
+.lb-vid-cover-box{
+  flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.lb-vid-cover-box img{
+  max-width:100%;max-height:100%;object-fit:contain;border-radius:.85cqw;
+  box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.55);display:block;transition:transform .2s;
+}
+.lb-vid-cover-box:hover img{transform:scale(1.015)}
+.lb-vid-bar{
+  flex:none;display:flex;align-items:center;justify-content:center;gap:.75cqw;
+}
+.lb-stage-single img{
+  max-width:100%;max-height:100%;object-fit:contain;border-radius:.85cqw;
+  box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.55);display:block;
+}
+.lb-stage-single.is-strip img{background:#fff;padding:.4cqw}
+.lb-stage-single video{
+  width:100%;height:100%;max-height:100%;object-fit:contain;border-radius:.85cqw;
+  background:#000;outline:none;
+}
+.lb-play-btn{
+  appearance:none;border:0;cursor:pointer;
+  background:var(--c-yellow);color:#002166;border-radius:999px;
+  padding:.56cqw 1.38cqw;font-size:1.06cqw;font-weight:900;
+  display:inline-flex;align-items:center;gap:.45cqw;
+  box-shadow:0 .55cqw 1.8cqw rgba(254,249,0,.3);
+  transition:transform .18s;
+}
+.lb-play-btn:hover{transform:scale(1.05)}
+.lb-dur-tag{
+  font-family:Menlo,monospace;font-size:.86cqw;font-weight:750;
+  color:rgba(255,255,255,.92);background:rgba(10,16,32,.86);
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.24cqw .72cqw;
+}
+.lb-vid-fallback{
+  position:absolute;left:1.2cqw;right:1.2cqw;bottom:1.2cqw;
+  background:rgba(10,16,32,.92);border:1px solid rgba(254,249,0,.45);
+  border-radius:.75cqw;padding:.75cqw 1cqw;color:#fff;font-size:.92cqw;line-height:1.45;
+  display:flex;align-items:center;justify-content:space-between;gap:.8cqw;
+}
+.lb-vid-fallback b{color:var(--c-yellow)}
+.lb-vid-fallback button{
+  appearance:none;border:0;background:var(--c-sky);color:#002166;
+  border-radius:999px;padding:.26cqw .75cqw;font-size:.86cqw;font-weight:850;cursor:pointer;white-space:nowrap;
+}
+
+/* Dual-Image Layout inside Left Media Stage (RedNote + WeChat Channels side-by-side) */
+.lb-dual{
+  width:100%;height:100%;display:grid;grid-template-columns:1fr 1.05fr;gap:1cqw;align-items:center;
+}
+.lb-dual-card{
+  height:100%;max-height:100%;display:flex;flex-direction:column;justify-content:center;gap:.55cqw;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+  border-radius:.85cqw;padding:.75cqw;overflow:hidden;
+}
+.lb-dual-card .d-lbl{
+  font-size:.86cqw;font-weight:800;color:var(--c-sky);font-family:Menlo,monospace;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.lb-dual-card .d-lbl b{color:var(--c-yellow)}
+.lb-dual-card .d-imgbox{
+  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1cqw;overflow:hidden;border-radius:.6cqw;
+}
+.lb-dual-card img{max-width:100%;max-height:100%;object-fit:contain;border-radius:.5cqw;display:block}
+.lb-dual-card.wx-card .d-imgbox{
+  background:linear-gradient(155deg,#15203A,#0B1120);padding:1.1cqw .85cqw;
+  border:1px solid rgba(89,195,255,.18);
+}
+.lb-dual-card.wx-card img{
+  width:100%;height:auto;background:#fff;padding:.35cqw;border-radius:.65cqw;
+  box-shadow:0 .7cqw 2cqw rgba(0,0,0,.5);
+}
+.lb-wx-kpis{
+  width:100%;display:grid;grid-template-columns:1fr 1fr;gap:.65cqw;
+}
+.lb-wx-kpis div{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:.6cqw;padding:.65cqw .7cqw;text-align:center;
+}
+.lb-wx-kpis b{display:block;font-size:1.38cqw;font-weight:900;color:var(--c-yellow);line-height:1.1}
+.lb-wx-kpis span{display:block;font-size:.78cqw;color:rgba(255,255,255,.7);margin-top:.2cqw;font-weight:650}
+
+/* Single Profile Card Stage inside Left Media (for Laofu 73W / Wang Xufeng 12.2W) */
+.lb-profile-stage{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.1cqw;padding:1.6cqw;border-radius:.85cqw;
+  background:linear-gradient(155deg,#15203A,#0B1120);border:1px solid rgba(89,195,255,.22);
+}
+.lb-profile-stage img{
+  width:92%;max-width:32cqw;height:auto;background:#fff;padding:.45cqw;border-radius:.75cqw;
+  box-shadow:0 .9cqw 2.4cqw rgba(0,0,0,.55);
+}
+.lb-profile-stage .lb-wx-kpis{width:92%;max-width:32cqw}
+
+/* Right Commentary & Companion Proof Sidebar */
+.lb-info{
+  height:100%;min-height:0;padding:1.65cqw 1.85cqw 1.5cqw;color:#F8FAFC;
+  display:flex;flex-direction:column;gap:.9cqw;overflow-y:auto;
+}
+.lb-kicker{
+  width:fit-content;font-family:Menlo,monospace;font-size:.88cqw;font-weight:800;
+  color:#002166;background:var(--c-yellow);border-radius:999px;padding:.2cqw .75cqw;
+}
+.lb-kicker.sky{background:var(--c-sky)}
+.lb-title{font-size:1.62cqw;font-weight:900;line-height:1.25;padding-right:5.2cqw}
+.lb-stats{display:flex;flex-wrap:wrap;gap:.48cqw}
+.lb-stats span{
+  font-size:.9cqw;font-weight:800;padding:.24cqw .7cqw;border-radius:999px;
+  background:rgba(89,195,255,.15);color:#E2F2FF;border:1px solid rgba(89,195,255,.32);
+}
+.lb-stats span.hi{background:rgba(254,249,0,.16);color:var(--c-yellow);border-color:rgba(254,249,0,.4)}
+.lb-note{
+  font-size:1.06cqw;line-height:1.62;color:rgba(255,255,255,.88);
+  background:rgba(255,255,255,.04);border-left:.3cqw solid var(--c-sky);
+  border-radius:.55cqw;padding:.78cqw 1cqw;
+}
+.lb-note b{color:var(--c-yellow);font-weight:850}
+
+/* Companion Backend Proof Box (Shown on Commerce Videos) */
+.lb-companion{
+  display:flex;flex-direction:column;gap:.45cqw;
+  background:rgba(255,255,255,.05);border:1px solid rgba(254,249,0,.32);
+  border-radius:.85cqw;padding:.72cqw .85cqw;cursor:pointer;
+  transition:border-color .18s,background .18s;
+}
+.lb-companion:hover{border-color:var(--c-yellow);background:rgba(254,249,0,.08)}
+.lb-comp-head{
+  display:flex;align-items:center;justify-content:space-between;gap:.6cqw;
+  font-size:.86cqw;font-weight:800;color:var(--c-yellow);
+}
+.lb-comp-head small{color:var(--c-sky);font-weight:700;font-size:.8cqw}
+.lb-companion img{
+  width:auto;max-width:100%;max-height:14.2cqw;height:auto;margin:0 auto;
+  object-fit:contain;border-radius:.5cqw;display:block;
+  box-shadow:0 .35cqw 1.1cqw rgba(0,0,0,.42);
+}
+.lb-actions{display:flex;align-items:center;gap:.7cqw;margin-top:auto;padding-top:.25cqw}
+.lb-act-play{
+  appearance:none;border:0;cursor:pointer;
+  background:var(--c-yellow);color:#002166;border-radius:999px;
+  padding:.52cqw 1.3cqw;font-size:1.02cqw;font-weight:900;
+  transition:transform .16s;
+}
+.lb-act-play:hover{transform:translateY(-1px)}
+.lb-act-sec{
+  appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);
+  color:#fff;border-radius:999px;padding:.48cqw 1.1cqw;font-size:.95cqw;font-weight:750;cursor:pointer;
+}
+.lb-act-sec:hover{background:rgba(255,255,255,.16)}
+
+/* Full-width Backend Proof Zoom overlay inside the modal */
+.lb-proof-zoom{
+  position:absolute;inset:0;z-index:20;background:rgba(6,10,20,.96);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:.9cqw;padding:2cqw;
+}
+.lb-proof-zoom.open{display:flex}
+.lb-proof-zoom img{max-width:95%;max-height:80%;object-fit:contain;border-radius:.8cqw;background:#fff;padding:.4cqw}
+.lb-proof-zoom button{
+  appearance:none;border:0;background:var(--c-yellow);color:#002166;
+  border-radius:999px;padding:.45cqw 1.25cqw;font-size:1cqw;font-weight:850;cursor:pointer;
+}
+
+/* --- FACE 04: Vibrant Blue Data Screen + 3D Cube Bar Chart (matches 90s–139s) --- */
+.f4-left{
+  position:absolute;left:3.4cqw;top:16%;bottom:12%;width:41%;color:#FFFFFF;
+  display:flex;flex-direction:column;justify-content:center;gap:1.4cqw;
+}
+.f4-kicker{font-family:Menlo,monospace;font-size:1.05cqw;color:var(--c-yellow);letter-spacing:.1em}
+.f4-title{font-size:2.9cqw;font-weight:900;line-height:1.18;letter-spacing:-.02em}
+.f4-desc{font-size:1.18cqw;color:rgba(255,255,255,.84);line-height:1.6}
+.f4-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.85cqw;margin-top:.3cqw}
+.f4-c{
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);
+  border-radius:.85cqw;padding:.95cqw 1cqw;
+}
+.f4-c b{display:block;font-size:1.85cqw;font-weight:900;color:var(--c-yellow)}
+.f4-c span{display:block;font-size:.95cqw;opacity:.85;margin-top:.2cqw}
+.f4-btn{
+  width:fit-content;appearance:none;border:0;cursor:pointer;
+  background:#fff;color:#0A2FB8;border-radius:999px;padding:.65cqw 1.45cqw;
+  font-size:1.12cqw;font-weight:850;margin-top:.3cqw;
+}
+
+/* Floating labels aligned cleanly above the 4 3D cube columns on the right */
+.f4-bars-ui{
+  position:absolute;right:2.6cqw;top:14%;bottom:12%;width:47.5%;
+  display:grid;grid-template-columns:repeat(4,1fr);align-items:end;
+  pointer-events:none;
+}
+.f4-col-lbl{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  cursor:pointer;pointer-events:none;transition:transform .2s;
+}
+.panel.active .f4-col-lbl{pointer-events:auto}
+.f4-col-lbl:hover{transform:translateY(-.5cqw)}
+.f4-col-lbl b{
+  font-size:1.45cqw;font-weight:900;color:var(--c-yellow);
+  text-shadow:0 .2cqw .6cqw rgba(0,20,80,.35);
+}
+.f4-col-lbl span{font-size:.92cqw;color:rgba(255,255,255,.9);font-weight:700;margin-top:.15cqw;white-space:nowrap}
+
+/* --- FACE 05: Light Studio Spiral Staircase Experience (matches 01:39) --- */
+.f5-step-pill{
+  position:absolute;left:16cqw;top:18%;
+  background:#111827;color:#fff;border-radius:999px;padding:.45cqw 1.15cqw;
+  font-family:Menlo,monospace;font-size:1cqw;font-weight:700;z-index:25;
+}
+.f5-right{
+  position:absolute;right:3.4cqw;top:16%;bottom:12%;width:47%;
+  display:flex;flex-direction:column;justify-content:center;gap:1.2cqw;
+}
+.f5-badge{
+  display:inline-flex;align-items:center;gap:.8cqw;
+  font-size:1.05cqw;font-weight:800;color:rgba(0,33,102,.6);
+}
+.f5-badge b{background:var(--c-blue);color:#fff;padding:.25cqw .75cqw;border-radius:.45cqw;font-family:Menlo,monospace}
+.f5-org{font-size:1.15cqw;color:rgba(0,33,102,.62);font-weight:700}
+.f5-title{font-size:2.32cqw;font-weight:900;color:#002166;line-height:1.15;letter-spacing:-.02em}
+.f5-pts{display:flex;flex-direction:column;gap:.65cqw;font-size:1.16cqw;color:rgba(15,23,42,.82);line-height:1.55}
+.f5-pts div{display:flex;gap:.7cqw}
+.f5-pts span{font-family:Menlo,monospace;font-weight:800;color:var(--c-blue)}
+.f5-steps-nav{display:flex;gap:.55cqw;flex-wrap:wrap;margin-top:.6cqw}
+.f5-sbtn{
+  appearance:none;border:1px solid rgba(0,33,102,.18);background:#fff;color:#002166;
+  border-radius:999px;padding:.4cqw .9cqw;font-size:1cqw;font-weight:750;cursor:pointer;
+  transition:all .18s;
+}
+.f5-sbtn.on{background:#002166;color:var(--c-yellow);border-color:#002166}
+
+/* --- FACE 05: Exploded Cube + Core Skills (English/IELTS + 3 Capabilities) & Contact --- */
+.f6-left{
+  position:absolute;left:3.4cqw;top:13.5%;bottom:10.8%;width:54.5%;color:#F8FAFC;
+  display:flex;flex-direction:column;justify-content:center;gap:1cqw;
+}
+.f6-title{font-size:2.65cqw;font-weight:900;line-height:1.1}
+.f6-title em{font-style:normal;color:var(--c-yellow)}
+
+/* Featured English & IELTS Credential Box */
+.f6-lang-box{
+  display:grid;grid-template-columns:1.25fr .92fr;gap:1cqw;align-items:stretch;
+  background:linear-gradient(135deg,rgba(27,82,248,.22),rgba(89,195,255,.1));
+  border:1px solid rgba(89,195,255,.42);border-radius:1.1cqw;padding:1cqw 1.15cqw;
+}
+.f6-lang-copy{display:flex;flex-direction:column;justify-content:center;gap:.45cqw}
+.f6-lang-top{display:flex;align-items:center;gap:.55cqw;flex-wrap:wrap}
+.f6-lang-tag{
+  font-family:Menlo,monospace;font-size:.82cqw;font-weight:850;
+  background:var(--c-yellow);color:#002166;border-radius:999px;padding:.15cqw .65cqw;
+}
+.f6-lang-score{
+  font-family:Menlo,monospace;font-size:.85cqw;font-weight:800;color:var(--c-sky);
+}
+.f6-lang-copy b{font-size:1.28cqw;font-weight:850;color:#fff;line-height:1.25}
+.f6-lang-copy p{font-size:.96cqw;color:rgba(255,255,255,.8);line-height:1.48}
+
+/* Real IELTS 7.5 Score Report Clickable Card */
+.f6-ielts-slot{
+  border:1px solid rgba(254,249,0,.48);background:rgba(9,14,26,.78);
+  border-radius:.85cqw;padding:.6cqw .75cqw;
+  display:flex;align-items:center;gap:.75cqw;text-align:left;
+  cursor:pointer;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;
+}
+.f6-ielts-slot:hover{border-color:var(--c-yellow);background:rgba(254,249,0,.1);transform:translateY(-1.5px);box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.35)}
+.f6-ielts-thumb{
+  flex:0 0 5.1cqw;height:6.8cqw;border-radius:.45cqw;overflow:hidden;
+  background:#fff;padding:.15cqw;box-shadow:0 .35cqw 1cqw rgba(0,0,0,.45);
+}
+.f6-ielts-thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;border-radius:.3cqw}
+.f6-ielts-meta{display:flex;flex-direction:column;gap:.24cqw;min-width:0}
+.f6-ielts-badge{
+  width:fit-content;font-family:Menlo,monospace;font-size:.74cqw;font-weight:900;
+  color:#002166;background:var(--c-yellow);border-radius:999px;padding:.12cqw .55cqw;
+}
+.f6-ielts-slot strong{font-size:1cqw;font-weight:850;color:#fff;line-height:1.22}
+.f6-ielts-slot span{font-size:.78cqw;color:var(--c-sky);line-height:1.3;font-weight:700}
+
+/* 3 Core Capability Cards */
+.f6-skills{display:grid;grid-template-columns:repeat(3,1fr);gap:.75cqw}
+.f6-sk{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  border-radius:.95cqw;padding:.85cqw .95cqw;cursor:pointer;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.f6-sk:hover,.f6-sk.on{background:rgba(89,195,255,.16);border-color:var(--c-sky);transform:translateY(-2px)}
+.f6-sk small{display:block;font-family:Menlo,monospace;font-size:.82cqw;font-weight:850;color:var(--c-yellow);margin-bottom:.25cqw}
+.f6-sk b{display:block;font-size:1.06cqw;font-weight:850;color:#fff;line-height:1.25;margin-bottom:.32cqw}
+.f6-sk p{font-size:.86cqw;color:rgba(255,255,255,.74);line-height:1.42}
+
+.f6-contact{display:flex;align-items:center;gap:.75cqw;flex-wrap:wrap;margin-top:.35cqw}
+.f6-cp{
+  appearance:none;border:1.5px solid rgba(254,249,0,.55);background:rgba(254,249,0,.13);
+  color:#FFFFFF;border-radius:.85cqw;padding:.72cqw 1.2cqw;font-size:1.22cqw;font-weight:850;
+  cursor:pointer;letter-spacing:.01em;box-shadow:0 .45cqw 1.4cqw rgba(0,0,0,.28);
+  transition:background .18s,border-color .18s,transform .18s,color .18s;
+}
+.f6-cp:hover{background:var(--c-yellow);color:#002166;border-color:var(--c-yellow);transform:translateY(-2px)}
+.f6-copy-hint{
+  flex-basis:100%;
+  display:inline-flex;align-items:center;gap:.34cqw;
+  font-size:.9cqw;font-weight:700;color:rgba(255,255,255,.76);
+  white-space:nowrap;padding-left:.15cqw;margin-top:-.15cqw;
+}
+.f6-copy-hint svg{width:1.05cqw;height:1.05cqw;color:var(--c-yellow);flex-shrink:0}
+.f6-welcome{
+  font-size:1.06cqw;font-weight:700;color:rgba(255,255,255,.86);line-height:1.45;
+  margin-top:.1cqw;display:flex;align-items:center;gap:.45cqw;
+}
+.f6-welcome i{font-style:normal;color:var(--c-yellow);font-size:1.12cqw}
+
+/* Bottom persistent 6-Face Dock inside viewport */
+.dock{
+  position:absolute;left:50%;bottom:1.6cqw;transform:translateX(-50%);z-index:45;
+  display:flex;align-items:center;gap:.45cqw;
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(0,33,102,.14);border-radius:999px;padding:.35cqw .5cqw;
+  box-shadow:0 .6cqw 1.8cqw rgba(0,33,102,.12);
+}
+.app[data-theme="dark"] .dock{background:rgba(20,25,38,.94);border-color:rgba(255,255,255,.16)}
+.app[data-theme="blue"] .dock{background:rgba(0,22,82,.88);border-color:rgba(255,255,255,.24)}
+.dock button{
+  appearance:none;border:0;background:transparent;color:inherit;
+  font-size:1.02cqw;font-weight:750;padding:.38cqw .95cqw;border-radius:999px;
+  cursor:pointer;opacity:.68;transition:all .2s;white-space:nowrap;
+}
+.dock button:hover{opacity:1}
+.dock button.on{background:#002166;color:var(--c-yellow);opacity:1}
+.app[data-theme="dark"] .dock button.on{background:var(--c-yellow);color:#002166}
+.app[data-theme="blue"] .dock button.on{background:var(--c-yellow);color:#002166}
+
+/* Full-screen Directory Modal */
+.dir-modal{
+  position:absolute;inset:0;z-index:60;
+  background:rgba(10,16,32,.84);backdrop-filter:blur(12px);
+  display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.dir-modal.open{opacity:1;pointer-events:auto}
+.dir-box{
+  width:72cqw;background:#fff;color:#002166;border-radius:1.6cqw;padding:2.4cqw;
+  box-shadow:0 2cqw 5cqw rgba(0,0,0,.35);
+}
+.dir-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5cqw}
+.dir-head b{font-size:1.7cqw;font-weight:900}
+.dir-head button{border:0;background:#F1F5F9;color:#002166;border-radius:999px;padding:.4cqw 1cqw;font-weight:800;cursor:pointer;font-size:1.1cqw}
+.dir-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
+.dir-card{
+  border:1.5px solid rgba(0,33,102,.14);border-radius:1cqw;padding:1.2cqw;cursor:pointer;
+  transition:transform .18s,border-color .18s,background .18s;
+}
+.dir-card:hover{transform:translateY(-2px);border-color:var(--c-blue);background:#F5F9FF}
+.dir-card small{font-family:Menlo,monospace;font-size:.95cqw;color:var(--c-blue);font-weight:800}
+.dir-card strong{display:block;font-size:1.4cqw;margin:.25cqw 0}
+.dir-card span{font-size:1cqw;color:rgba(0,33,102,.65)}
+
+/* Helper strip below stage */
+.below{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-top:8px;font-size:12px;color:var(--ui-muted);flex-wrap:wrap;
+}
+.below b{color:var(--ui-fg)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="app" id="app" data-theme="light" data-face="0">
+  <div class="bg-grid"></div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="tb-brand" id="go-home">
+      <span class="tb-logo">CASH<sup>3</sup></span>
+      <span class="tb-role" id="tb-role">周凯欣 · 短视频与内容运营</span>
+    </div>
+    <div class="tb-pill" id="tb-pill">
+      <i></i><span id="pill-face">HOME</span><span class="sep">·</span><span id="pill-name">首页魔方</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-status"><i></i><span id="tb-status-txt">求职中</span></span>
+      <button class="tb-btn tb-lang" id="btn-lang" type="button" title="切换中英文 / Switch Language">中 / EN</button>
+      <button class="tb-btn" id="btn-sound" type="button">音效 开</button>
+      <button class="tb-btn" id="btn-dir" type="button">目录 ⊞</button>
+    </div>
+  </header>
+
+  <!-- Floor shadow & Staircase Pole & Character -->
+  <div class="cube-shadow" id="cube-shadow"></div>
+  <div class="stair-pole" id="stair-pole"></div>
+  <div class="walker" id="walker">
+    <div class="wk-head"></div>
+    <div class="wk-body"></div>
+    <div class="wk-legs"><i></i><i></i></div>
+  </div>
+
+  <!-- Drag layer for 3D cube rotation -->
+  <div class="cube-hit" id="cube-hit" title="按住拖拽 360° 旋转 3D 魔方"></div>
+
+  <!-- Unified 27-Cubie 3D Stage -->
+  <div class="stage3d" id="stage3d">
+    <div class="rig3d" id="rig3d"></div>
+  </div>
+
+  <!-- ================= COVER: Playable Cube Cover ================= -->
+  <section class="panel active" id="panel-0">
+    <div class="f1-left interactive">
+      <div class="f1-name" id="f1-name">周凯欣</div>
+      <div class="f1-roles" id="f1-roles">短视频运营<i>·</i>新媒体运营<i>·</i>平台运营<i>·</i>编导</div>
+      <div class="f1-edu" id="f1-edu">上戏编导 × CityU 创意媒体硕士</div>
+      <div class="f1-perf" id="f1-perf">纯自然流单月变现 <b>230W+</b><br>全网涨粉 <b>200W+</b></div>
+      <button class="f1-enter" id="btn-next0" type="button">进入作品集 →</button>
+    </div>
+
+    <div class="f1-legend interactive">
+      <div class="f1-leg-h" id="f1-leg-h">作品集目录 · 一键直达</div>
+      <div class="f1-leg-item" data-jump="1"><i style="background:#1B52F8;color:#fff">01</i><span data-leg="0">个人简介与核心战绩</span></div>
+      <div class="f1-leg-item" data-jump="2"><i style="background:#0F172A;color:#FEF900">02</i><span data-leg="1">九宫格爆款案例墙</span></div>
+      <div class="f1-leg-item" data-jump="3"><i style="background:#59C3FF;color:#002166">03</i><span data-leg="2">重点数据展示</span></div>
+      <div class="f1-leg-item" data-jump="4"><i style="background:#FEF900;color:#002166">04</i><span data-leg="3">阶梯成长经历</span></div>
+      <div class="f1-leg-item" data-jump="5"><i style="background:#002166;color:#59C3FF">05</i><span data-leg="4">核心技能与联系我</span></div>
+    </div>
+
+    <div class="f1-playbar interactive">
+      <div class="f1-actions">
+        <button class="f1-act" id="btn-twist" type="button">↻ 转一层</button>
+        <button class="f1-act" id="btn-scramble" type="button">打乱</button>
+        <button class="f1-act" id="btn-solve" type="button">一键还原</button>
+        <button class="f1-act" id="btn-assemble" type="button">重播飞入</button>
+      </div>
+      <div class="f1-playnote">
+        <span id="f1-playhint">按住魔方拖拽 360° 旋转 · 真实单层可转</span>
+        <span>·</span>
+        <span><b id="move-count">00</b> MOVES</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 01: About Me ================= -->
+  <section class="panel" id="panel-1">
+    <div class="f2-right interactive">
+      <div class="f2-id">
+        <div class="f2-av"><img src="./img/headshot.jpg" alt="周凯欣"></div>
+        <div class="f2-id-text">
+          <b id="f2-name">周凯欣 · Cash Zhou</b>
+          <span id="f2-sub">广东深圳 · 英语工作语言 IELTS 7.5 · 新媒体运营 · IP 操盘手</span>
+        </div>
+      </div>
+      <div class="f2-edu" id="f2-edu">
+        <div class="f2-edu-card"><b>香港城市大学 · 创意媒体 硕士</b><span>全英文授课 · 2023.09 – 2024.10</span><small>主修：新媒体理论与实践 · 媒体与文化研究 · 新媒体美学</small></div>
+        <div class="f2-edu-card alt"><b>上海戏剧学院 · 广播电视编导 本科</b><span>GPA 3.94 · 专业第 2 · 2019.09 – 2023.06</span><small>主修：导演视听语言 · 电视节目策划 · 传播学</small></div>
+      </div>
+      <div class="f2-bio" id="f2-bio">
+        你好！我是周凯欣，一名兼具<em>编导叙事力</em>与<em>带货变现能力</em>的短视频内容运营。擅长从 0 到 1 跑通「人设起号—爆款引流—带货转化」闭环，把观点输出做成全网热搜，推动路人从观看、互动到关注下单，真正沉淀为粉丝与消费者。
+      </div>
+      <div class="f2-stats" id="f2-stats">
+        <div class="f2-st"><b>230W+</b><span>单月最高自然流变现</span></div>
+        <div class="f2-st dark"><b>1000W+</b><span>爆款视频最高播放量</span></div>
+        <div class="f2-st"><b>200W+</b><span>操盘 IP 全网累计粉丝</span></div>
+      </div>
+      <div class="f2-tags" id="f2-tags">
+        <i class="y">200w+变现</i><i class="b">1000w+播放</i><i>200w+粉丝</i><i>热搜爆款</i>
+        <i>上戏</i><i>编导</i><i class="b">CityU</i><i>平遥电影节</i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02: Dark 3x3 Project Showcase + Interactive Deep-Dive ================= -->
+  <section class="panel" id="panel-2">
+    <div class="f3-left interactive" id="f3-overview-left">
+      <div class="f3-eyebrow" id="p3-eyebrow">PROJECT 01 / 04 · 家庭教育主力 IP</div>
+      <div class="f3-title" id="p3-title">沈奕斐 · 热点破圈与自然流带货</div>
+      <div class="f3-sub" id="p3-sub">围绕“复旦教授被小学家长举报”社会热点快速操盘，单条斩获 837.3 万播放、13 万点赞登上热搜；围绕课程卖点打磨黄金开头与转化钩子，0 投流跑通成交闭环。</div>
+      <div class="f3-metric-row">
+        <span class="f3-metric" id="p3-metric">230万+ / 月</span>
+        <span class="f3-mlbl" id="p3-mlbl">单条带货最高 16万+ · 全平台 50万+ 粉</span>
+      </div>
+      <div class="f3-list" id="p3-list">
+        <div class="f3-item on" data-p="0"><b>01 沈奕斐 · 家庭教育主力 IP</b><span>230W+/月</span></div>
+        <div class="f3-item" data-p="1"><b>02 老福 · 传统文化千万爆款</b><span>1190.4W 播放</span></div>
+        <div class="f3-item" data-p="2"><b>03 王旭峰 · 营养养生 &amp; AI 数字人</b><span>75.4W 转发</span></div>
+        <div class="f3-item" data-p="3"><b>04 影视与平台创意 · 平遥 / 快影 / TCL</b><span>平遥入围</span></div>
+      </div>
+      <button class="f3-open-btn" id="btn-open-detail" type="button">展开完整项目详情与数据截图 ↗</button>
+    </div>
+
+    <!-- Clickable hit zone covering the 3x3 Rubik's tile mosaic -->
+    <div class="f3-mosaic-hit interactive" id="f3-mosaic-hit" title="点击九宫格任意一格进入项目详情">
+      <span class="f3-mosaic-badge" id="f3-mosaic-badge">点击九宫格任意格 · 进入项目详情 ↗</span>
+    </div>
+    <div class="f3-hint" id="f3-hint">点左侧切换项目 · 点右侧九宫格任意格展开完整详情 ↻</div>
+
+    <!-- Deep-Dive Detail View (Left 2/3 darkened over 9-tile cube wall + Right 1/3 breakdown) -->
+    <div class="f3-detail" id="f3-detail">
+      <div class="f3-det-left">
+        <div class="f3-det-lhead">
+          <b id="f3-det-ltitle">沈奕斐 · 视觉与后台数据凭证</b>
+          <span id="f3-det-lhint">点击实图可放大 · A/B/C/D 为待补图位</span>
+        </div>
+        <div class="f3-gallery" id="f3-gallery"></div>
+      </div>
+      <aside class="f3-det-right">
+        <div class="f3-det-nav">
+          <button class="f3-back" id="btn-close-detail" type="button">← 返回项目墙</button>
+          <div class="f3-mini-tabs" id="f3-mini-tabs">
+            <button class="on" data-dp="0" type="button">01</button>
+            <button data-dp="1" type="button">02</button>
+            <button data-dp="2" type="button">03</button>
+            <button data-dp="3" type="button">04</button>
+          </div>
+        </div>
+        <div class="f3-det-title" id="f3-det-title"></div>
+        <div class="f3-det-kpis" id="f3-det-kpis"></div>
+        <div id="f3-det-sections"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 03: Vibrant Blue 3D Bar Chart ================= -->
+  <section class="panel" id="panel-3">
+    <div class="f4-left interactive">
+      <div class="f4-kicker" id="f4-kicker">ORGANIC GROWTH · PURE NATURAL TRAFFIC</div>
+      <div class="f4-title" id="f4-title">纯自然流 0 投流，<br>核心数据全维突破。</div>
+      <div class="f4-desc" id="f4-desc">27 块魔方自动拆解堆叠为 4 根 3D 战绩柱：跨家庭教育、传统文化、营养养生三赛道验证，同时跑通流量破圈、涨粉沉淀与课程高转化变现。</div>
+      <div class="f4-cards" id="f4-cards">
+        <div class="f4-c"><b>16W+</b><span>单条带货最高</span></div>
+        <div class="f4-c"><b>5000W</b><span>快影AI模板使用</span></div>
+        <div class="f4-c"><b>+50%</b><span>TCL海外点击率</span></div>
+      </div>
+      <button class="f4-btn" id="btn-to-stairs" type="button">查看阶梯成长经历 04 →</button>
+    </div>
+
+    <div class="f4-bars-ui" id="f4-bars-ui">
+      <div class="f4-col-lbl" data-bar="0" style="padding-bottom:35cqw"><b>1190W</b><span>最高播放</span></div>
+      <div class="f4-col-lbl" data-bar="1" style="padding-bottom:28.5cqw"><b>837W</b><span>热搜爆款</span></div>
+      <div class="f4-col-lbl" data-bar="2" style="padding-bottom:25cqw"><b>230W+</b><span>单月变现</span></div>
+      <div class="f4-col-lbl" data-bar="3" style="padding-bottom:21.5cqw"><b>75.4W</b><span>单条转发</span></div>
+    </div>
+  </section>
+
+  <!-- ================= 04: 3D Spiral Staircase Experience ================= -->
+  <section class="panel" id="panel-4">
+    <div class="f5-step-pill" id="f5-pill">STEP 01 · 2019.09 – 2023.06</div>
+    <div class="f5-right interactive">
+      <div class="f5-badge"><b id="f5-step-code">STEP 01</b><span id="f5-date">2019.09 – 2023.06 · 上海</span></div>
+      <div class="f5-org" id="f5-org">上海戏剧学院 · 广播电视编导 本科</div>
+      <div class="f5-title" id="f5-title">编导功底 · 兼顾短片、纪录片与综艺创作</div>
+      <div class="f5-pts" id="f5-pts">
+        <div><span>01</span>GPA 3.94/5.0（专业第 2），两获校级综合奖学金，系统修习导演视听语言、电视节目策划与传播学，参与制作 10+ 部短片。</div>
+        <div><span>02</span>原创短片《绝望主妇计划》入选平遥国际电影展「平遥一角」及汇创青春一等奖；原创恋综《爸妈罗曼史》获腾讯视频 Sigma 计划二等奖。</div>
+      </div>
+      <div class="f5-steps-nav" id="f5-nav">
+        <button class="f5-sbtn on" data-step="0" type="button">01 上戏编导</button>
+        <button class="f5-sbtn" data-step="1" type="button">02 TCL 海外</button>
+        <button class="f5-sbtn" data-step="2" type="button">03 快手快影</button>
+        <button class="f5-sbtn" data-step="3" type="button">04 CityU 硕士</button>
+        <button class="f5-sbtn" data-step="4" type="button">05 看见文化</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05: Exploded Cube + Core Skills (English/IELTS) & Contact ================= -->
+  <section class="panel" id="panel-5">
+    <div class="f6-left interactive">
+      <div class="f6-title" id="f6-title">核心<em>技能</em> &amp; 联系我</div>
+
+      <div class="f6-lang-box" id="f6-lang-box">
+        <div class="f6-lang-copy">
+          <div class="f6-lang-top">
+            <span class="f6-lang-tag" id="f6-lang-tag">ENGLISH · 工作语言</span>
+            <span class="f6-lang-score" id="f6-lang-score">IELTS 7.5 · CET-6 592</span>
+          </div>
+          <b id="f6-lang-h">全英文留学与海外业务实战能力</b>
+          <p id="f6-lang-p">香港城市大学全英文授课硕士，具备 TCL 雷鸟欧美六国（美/英/澳/加/意/法）全英文平台运营、竞品影片评估与跨文化文案落地经验。</p>
+        </div>
+        <div class="f6-ielts-slot" id="f6-ielts-slot" role="button" tabindex="0">
+          <div class="f6-ielts-thumb"><img src="./img/ielts_report.jpg" alt="IELTS 7.5"></div>
+          <div class="f6-ielts-meta">
+            <span class="f6-ielts-badge" id="f6-ielts-badge">IELTS 7.5 · CEFR C1</span>
+            <strong id="f6-ielts-title">官方雅思成绩单</strong>
+            <span id="f6-ielts-sub">听 8.0 · 读 8.5 · 说 7.0 · 点击放大 ↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="f6-skills" id="f6-skills">
+        <div class="f6-sk on" data-h="0">
+          <small>01 · NARRATIVE</small>
+          <b>编导叙事 × 剪辑网感</b>
+          <p>上戏编导科班出身，熟练 PR、剪映等剪辑软件，可独立跑通短片创作全流程；兼具剧情短片与网感短视频创作能力，对黄金 3 秒与网络热点高度敏感。</p>
+        </div>
+        <div class="f6-sk" data-h="1">
+          <small>02 · GROWTH</small>
+          <b>纯自然流 × 商业变现</b>
+          <p>在专家 IP 操盘中跑通「破圈—吸粉—带货」全链路，也在个人自媒体实践中达成低粉高变现成果，沉淀出可复用的流量与变现方法论，支撑账号长期复利增长。</p>
+        </div>
+        <div class="f6-sk" data-h="2">
+          <small>03 · AI WORKFLOW</small>
+          <b>AI 提效 × 数字人带货</b>
+          <p>擅长借助 AI 工具深度拆解爆款结构，独立撰稿并落地 AI 数字人带货转化；同时将 AI 融入日常选题、文案与剪辑流程，大幅提升内容生产与工作效率。</p>
+        </div>
+      </div>
+
+      <div class="f6-contact" id="f6-contact">
+        <button class="f6-cp" data-copy="oopZ_24" data-ci="0" type="button">微信：oopZ_24</button>
+        <button class="f6-cp" data-copy="19821291821" data-ci="1" type="button">电话：19821291821</button>
+        <button class="f6-cp" data-copy="403505426@qq.com" data-ci="2" type="button">邮箱：403505426@qq.com</button>
+        <span class="f6-copy-hint" id="f6-copy-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>点击均可复制</span></span>
+      </div>
+      <div class="f6-welcome" id="f6-welcome"><i>✦</i><span>很高兴认识你！欢迎随时联系我聊内容、聊增长，期待一起做出下一个爆款！</span></div>
+    </div>
+  </section>
+
+  <!-- Bottom Persistent Switcher Dock (Home Cube + 01~05) -->
+  <nav class="dock" id="dock">
+    <button class="on" data-face="0" type="button">首页魔方</button>
+    <button data-face="1" type="button">01 简介</button>
+    <button data-face="2" type="button">02 项目墙</button>
+    <button data-face="3" type="button">03 重点数据</button>
+    <button data-face="4" type="button">04 成长经历</button>
+    <button data-face="5" type="button">05 技能/联系</button>
+  </nav>
+
+  <!-- Directory Modal -->
+  <div class="dir-modal" id="dir-modal">
+    <div class="dir-box">
+      <div class="dir-head"><b id="dir-title">CASH³ · 作品集目录</b><button id="dir-close" type="button">关闭 ×</button></div>
+      <div class="dir-grid" id="dir-grid">
+        <div class="dir-card" data-jump="0"><small>HOME</small><strong>首页魔方</strong><span>飞入组装 · 拖拽与单层可转</span></div>
+        <div class="dir-card" data-jump="1"><small>01</small><strong>关于周凯欣</strong><span>个人简介 · 8 个核心标签</span></div>
+        <div class="dir-card" data-jump="2"><small>02</small><strong>3×3 九宫格项目墙</strong><span>暗黑展厅 · 4 大代表案例</span></div>
+        <div class="dir-card" data-jump="3"><small>03</small><strong>重点数据展示</strong><span>27 块魔方重组为核心战绩</span></div>
+        <div class="dir-card" data-jump="4"><small>04</small><strong>阶梯成长经历</strong><span>5 步履历 · 小人飞入攀升</span></div>
+        <div class="dir-card" data-jump="5"><small>05</small><strong>核心技能与联系</strong><span>雅思 7.5 凭证 · 一键复制</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Media Inspector Modal (Images, Dual-Images, Playable Videos + Right Commentary & Backend Proof) -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-shell" id="lb-shell">
+      <button class="lb-close" id="lb-close" type="button">关闭 ×</button>
+      <div class="lb-media" id="lb-media"></div>
+      <div class="lb-info" id="lb-info"></div>
+      <div class="lb-proof-zoom" id="lb-proof-zoom">
+        <img id="lb-proof-zoom-img" src="" alt="">
+        <button id="lb-proof-zoom-back" type="button">← 返回视频与解读</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="below">
+  <span id="below-tip"><b>交互提示：</b>右上角可一键切换「中 / EN」双语；滚动滚轮、按 ← / → 或点底部导航切换 3D 魔方场景。</span>
+  <span id="below-ver">CASH³ · 中英双语交互版</span>
+</div>
+
+</div>
+
+<!-- Preloaded local images for html_render inlining (lean active-only bank) -->
+<div hidden id="img-bank">
+  <img data-k="laofu" src="./img/laofu.jpg" alt="">
+  <img data-k="xhs" src="./img/xhs.jpg" alt="">
+  <img data-k="headshot" src="./img/headshot.jpg" alt="">
+  <img data-k="shen_cov_course" src="./img/shen_cov_course.jpg" alt="">
+  <img data-k="shen_cov_boardgame" src="./img/shen_cov_boardgame.jpg" alt="">
+  <img data-k="shen_cov_report" src="./img/shen_cov_report.jpg" alt="">
+  <img data-k="shen_cov_persona" src="./img/shen_cov_persona.jpg" alt="">
+  <img data-k="lf_cov_study" src="./img/lf_cov_study.jpg" alt="">
+  <img data-k="lf_cov_kol" src="./img/lf_cov_kol.jpg" alt="">
+  <img data-k="lf_cov_film" src="./img/lf_cov_film.jpg" alt="">
+  <img data-k="wxf_cov_sugar" src="./img/wxf_cov_sugar.jpg" alt="">
+  <img data-k="wxf_cov_senior" src="./img/wxf_cov_senior.jpg" alt="">
+  <img data-k="wxf_cov_breakfast" src="./img/wxf_cov_breakfast.jpg" alt="">
+  <img data-k="cube_shen_boardgame" src="./img/cube_shen_boardgame.jpg" alt="">
+  <img data-k="cube_shen_persona" src="./img/cube_shen_persona.jpg" alt="">
+  <img data-k="cube_laofu_study" src="./img/cube_laofu_study.jpg" alt="">
+  <img data-k="cube_wxf_sugar" src="./img/cube_wxf_sugar.jpg" alt="">
+  <img data-k="cube_wxf_breakfast" src="./img/cube_wxf_breakfast.jpg" alt="">
+  <img data-k="shen_gmv16" src="./img/shen_gmv16.jpg" alt="">
+  <img data-k="shen_gmv13" src="./img/shen_gmv13.jpg" alt="">
+  <img data-k="shen_wx_fans" src="./img/shen_wx_fans.jpg" alt="">
+  <img data-k="lf_1190w" src="./img/lf_1190w.jpg" alt="">
+  <img data-k="lf_286w" src="./img/lf_286w.jpg" alt="">
+  <img data-k="lf_wx_fans" src="./img/lf_wx_fans.jpg" alt="">
+  <img data-k="wxf_gmv58" src="./img/wxf_gmv58.jpg" alt="">
+  <img data-k="wxf_662w" src="./img/wxf_662w.jpg" alt="">
+  <img data-k="wxf_158w" src="./img/wxf_158w.jpg" alt="">
+  <img data-k="shen_837w" src="./img/shen_837w.jpg" alt="">
+  <img data-k="shen_660w" src="./img/shen_660w.jpg" alt="">
+  <img data-k="film_poster_cast" src="./img/film_poster_cast.jpg" alt="">
+  <img data-k="film_pink_and_award" src="./img/film_pink_and_award.jpg" alt="">
+  <img data-k="variety_framework" src="./img/variety_framework.jpg" alt="">
+  <img data-k="variety_deck" src="./img/variety_deck.jpg" alt="">
+  <img data-k="waka_viral" src="./img/waka_viral.jpg" alt="">
+  <img data-k="waka_profile" src="./img/waka_profile.jpg" alt="">
+  <img data-k="waka_posts" src="./img/waka_posts.jpg" alt="">
+  <img data-k="ielts_report" src="./img/ielts_report.jpg" alt="">
+  <img data-k="cube_film_pink" src="./img/cube_film_pink.jpg" alt="">
+  <img data-k="cube_film_cast" src="./img/cube_film_cast.jpg" alt="">
+  <img data-k="cube_waka_viral" src="./img/cube_waka_viral.jpg" alt="">
+</div>
+
+<script>
+(function(){
+  const bank = k => {
+    const el = document.querySelector('#img-bank img[data-k="'+k+'"]');
+    return el ? el.src : '';
+  };
+
+  /* ---------- Subtle WebAudio Mechanical Click (starts only after user gesture) ---------- */
+  let soundOn = true;
+  let userGestured = false;
+  let audioCtx = null;
+  window.addEventListener('pointerdown', () => { userGestured = true; }, {once:true});
+  window.addEventListener('keydown', () => { userGestured = true; }, {once:true});
+  function clickSound(freq=420, dur=0.045){
+    if (!soundOn || !userGestured) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq*0.45, audioCtx.currentTime + dur);
+      g.gain.setValueAtTime(0.055, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch(e){}
+  }
+
+  /* ---------- Quaternion 3D Math ---------- */
+  function qAxis(ax, ay, az, rad){
+    const s = Math.sin(rad * 0.5);
+    return [ax*s, ay*s, az*s, Math.cos(rad * 0.5)];
+  }
+  function qMul(a, b){
+    return [
+      a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
+      a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
+      a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3],
+      a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]
+    ];
+  }
+  function qSlerp(a, b, t){
+    let bx=b[0], by=b[1], bz=b[2], bw=b[3];
+    let dot = a[0]*bx + a[1]*by + a[2]*bz + a[3]*bw;
+    if (dot < 0) { dot = -dot; bx=-bx; by=-by; bz=-bz; bw=-bw; }
+    if (dot > 0.9995) {
+      const rx=a[0]+t*(bx-a[0]), ry=a[1]+t*(by-a[1]), rz=a[2]+t*(bz-a[2]), rw=a[3]+t*(bw-a[3]);
+      const inv=1/Math.hypot(rx,ry,rz,rw);
+      return [rx*inv, ry*inv, rz*inv, rw*inv];
+    }
+    const th0 = Math.acos(Math.min(1, Math.max(-1, dot)));
+    const s0 = Math.sin((1-t)*th0) / Math.sin(th0);
+    const s1 = Math.sin(t*th0) / Math.sin(th0);
+    return [a[0]*s0+bx*s1, a[1]*s0+by*s1, a[2]*s0+bz*s1, a[3]*s0+bw*s1];
+  }
+  function rotVec(v, q){
+    const qx=q[0], qy=q[1], qz=q[2], qw=q[3];
+    const vx=v[0], vy=v[1], vz=v[2];
+    const tx = 2*(qy*vz - qz*vy), ty = 2*(qz*vx - qx*vz), tz = 2*(qx*vy - qy*vx);
+    return [vx + qw*tx + (qy*tz - qz*ty), vy + qw*ty + (qz*tx - qx*tz), vz + qw*tz + (qx*ty - qy*tx)];
+  }
+  function toMatrix3d(q, tx, ty, tz, sx, sy, sz){
+    const x=q[0], y=q[1], z=q[2], w=q[3];
+    const xx=x*x, yy=y*y, zz=z*z, xy=x*y, xz=x*z, yz=y*z, wx=w*x, wy=w*y, wz=w*z;
+    const m00=(1-2*(yy+zz))*sx, m01=(2*(xy-wz))*sy, m02=(2*(xz+wy))*sz;
+    const m10=(2*(xy+wz))*sx, m11=(1-2*(xx+zz))*sy, m12=(2*(yz-wx))*sz;
+    const m20=(2*(xz-wy))*sx, m21=(2*(yz+wx))*sy, m22=(1-2*(xx+yy))*sz;
+    return `matrix3d(${m00.toFixed(4)},${m10.toFixed(4)},${m20.toFixed(4)},0,${m01.toFixed(4)},${m11.toFixed(4)},${m21.toFixed(4)},0,${m02.toFixed(4)},${m12.toFixed(4)},${m22.toFixed(4)},0,${tx.toFixed(1)},${ty.toFixed(1)},${tz.toFixed(1)},1)`;
+  }
+
+  /* ---------- Bilingual Sticker Art Content for the 6 Outer Faces of the 3x3x3 Cube ---------- */
+  const FRONT_GRID = [
+    {cls:'st-blue',   zh:'<span class="st-sm">上戏</span><span class="st-sub">STA</span>',     en:'<span class="st-sm">STA</span><span class="st-sub">BA</span>'},
+    {cls:'st-blue',   zh:'<span class="st-sm">编导</span><span class="st-sub">DIR</span>',     en:'<span class="st-sm">FILM</span><span class="st-sub">DIR</span>'},
+    {cls:'st-yellow', zh:'<span class="st-sm">CityU</span><span class="st-sub">MSc</span>',    en:'<span class="st-sm">CityU</span><span class="st-sub">MA</span>'},
+    {cls:'st-blue',   zh:'<span class="st-big">周</span>',                                      en:'<span class="st-big">C</span>'},
+    {cls:'st-blue',   zh:'<span class="st-big">凯</span>',                                      en:'<span class="st-big">AS</span>'},
+    {cls:'st-blue',   zh:'<span class="st-big">欣</span>',                                      en:'<span class="st-big">H</span>'},
+    {cls:'st-sky',    zh:'<span class="st-sm">1000w+</span><span class="st-sub">播放</span>',  en:'<span class="st-sm">10M+</span><span class="st-sub">VIEWS</span>'},
+    {cls:'st-blue',   zh:'<span class="st-sm">200w+</span><span class="st-sub">变现</span>',   en:'<span class="st-sm">¥2M+</span><span class="st-sub">GMV</span>'},
+    {cls:'st-yellow', zh:'<span class="st-sm">热搜</span><span class="st-sub">爆款</span>',    en:'<span class="st-sm">VIRAL</span><span class="st-sub">HIT</span>'}
+  ];
+  const RIGHT_GRID = [
+    {cls:'st-white',  zh:'<span class="st-sm">200w+</span><span class="st-sub">粉丝</span>',   en:'<span class="st-sm">2M+</span><span class="st-sub">FANS</span>'},
+    {cls:'st-white',  img:'cube_shen_persona'},
+    {cls:'st-sky',    zh:'<span class="st-mid">▶</span>',                                       en:'<span class="st-mid">▶</span>'},
+    {cls:'st-white',  img:'cube_laofu_study'},
+    {cls:'st-yellow', zh:'<span class="st-sm">0投流</span><span class="st-sub">自然流</span>', en:'<span class="st-sm">0 ADS</span><span class="st-sub">ORGANIC</span>'},
+    {cls:'st-white',  img:'cube_wxf_sugar'},
+    {cls:'st-white',  zh:'<span class="st-sm">平遥</span><span class="st-sub">电影节</span>',  en:'<span class="st-sm">PYIFF</span><span class="st-sub">FILM</span>'},
+    {cls:'st-white',  img:'cube_wxf_breakfast'},
+    {cls:'st-navy',   zh:'<span class="st-mid">✦</span>',                                       en:'<span class="st-mid">✦</span>'}
+  ];
+  const TOP_GRID = [
+    {cls:'st-white',  zh:'<span class="st-sm">CASH</span>',                                     en:'<span class="st-sm">CASH</span>'},
+    {cls:'st-sky',    zh:'<span class="st-mid">◎</span>',                                       en:'<span class="st-mid">◎</span>'},
+    {cls:'st-white',  zh:'<span class="st-sm">2026</span>',                                     en:'<span class="st-sm">2026</span>'},
+    {cls:'st-yellow', zh:'<span class="st-sm">热搜</span>',                                     en:'<span class="st-sm">HOT</span>'},
+    {cls:'st-white',  img:'headshot'},
+    {cls:'st-white',  zh:'<span class="st-sm">7.5</span><span class="st-sub">IELTS</span>',     en:'<span class="st-sm">7.5</span><span class="st-sub">IELTS</span>'},
+    {cls:'st-white',  zh:'<span class="st-sm">AI</span>',                                       en:'<span class="st-sm">AI</span>'},
+    {cls:'st-blue',   zh:'<span class="st-mid">↗</span>',                                       en:'<span class="st-mid">↗</span>'},
+    {cls:'st-yellow', zh:'<span class="st-sm">IP</span>',                                       en:'<span class="st-sm">IP</span>'}
+  ];
+  const LEFT_GRID = [
+    {cls:'st-yellow', zh:'<span class="st-sm">上戏</span>',                                     en:'<span class="st-sm">STA</span>'},
+    {cls:'st-white',  zh:'<span class="st-sm">编导</span>',                                     en:'<span class="st-sm">DIR</span>'},
+    {cls:'st-sky',    zh:'<span class="st-sm">CityU</span>',                                    en:'<span class="st-sm">CityU</span>'},
+    {cls:'st-white',  img:'cube_shen_boardgame'},
+    {cls:'st-yellow', zh:'<span class="st-sm">平遥</span>',                                     en:'<span class="st-sm">PYIFF</span>'},
+    {cls:'st-white',  zh:'<span class="st-sm">10+部</span>',                                    en:'<span class="st-sm">10+</span>'},
+    {cls:'st-sky',    zh:'<span class="st-sm">5000W</span>',                                    en:'<span class="st-sm">50M</span>'},
+    {cls:'st-yellow', zh:'<span class="st-sm">+50%</span>',                                     en:'<span class="st-sm">+50%</span>'},
+    {cls:'st-white',  zh:'<span class="st-mid">★</span>',                                       en:'<span class="st-mid">★</span>'}
+  ];
+  const BACK_GRID = [
+    {cls:'st-navy',   zh:'<span class="st-sm">230W+</span>', en:'<span class="st-sm">¥2.3M</span>'},
+    {cls:'st-sky',    zh:'<span class="st-sm">837W</span>',  en:'<span class="st-sm">8.37M</span>'},
+    {cls:'st-white',  zh:'<span class="st-sm">75W转</span>', en:'<span class="st-sm">754K</span>'},
+    {cls:'st-yellow', zh:'<span class="st-big">C</span>',    en:'<span class="st-big">C</span>'},
+    {cls:'st-navy',   zh:'<span class="st-big">A</span>',    en:'<span class="st-big">A</span>'},
+    {cls:'st-sky',    zh:'<span class="st-big">S</span>',    en:'<span class="st-big">S</span>'},
+    {cls:'st-white',  zh:'<span class="st-sm">沈奕斐</span>',en:'<span class="st-sm">IP 01</span>'},
+    {cls:'st-yellow', zh:'<span class="st-sm">老福</span>',  en:'<span class="st-sm">IP 02</span>'},
+    {cls:'st-navy',   zh:'<span class="st-sm">王旭峰</span>',en:'<span class="st-sm">IP 03</span>'}
+  ];
+  const BOT_GRID = [
+    {cls:'st-sky',    zh:'<span class="st-mid">01</span>', en:'<span class="st-mid">01</span>'},
+    {cls:'st-white',  zh:'<span class="st-mid">02</span>', en:'<span class="st-mid">02</span>'},
+    {cls:'st-yellow', zh:'<span class="st-mid">03</span>', en:'<span class="st-mid">03</span>'},
+    {cls:'st-white',  zh:'<span class="st-mid">04</span>', en:'<span class="st-mid">04</span>'},
+    {cls:'st-blue',   zh:'<span class="st-mid">05</span>', en:'<span class="st-mid">05</span>'},
+    {cls:'st-white',  zh:'<span class="st-mid">06</span>', en:'<span class="st-mid">06</span>'},
+    {cls:'st-yellow', zh:'<span class="st-sm">SZ</span>',  en:'<span class="st-sm">SZ</span>'},
+    {cls:'st-sky',    zh:'<span class="st-sm">HK</span>',  en:'<span class="st-sm">HK</span>'},
+    {cls:'st-navy',   zh:'<span class="st-sm">SH</span>',  en:'<span class="st-sm">SH</span>'}
+  ];
+
+  const app = document.getElementById('app');
+  const rig = document.getElementById('rig3d');
+  const shadow = document.getElementById('cube-shadow');
+  const stairPole = document.getElementById('stair-pole');
+  const walker = document.getElementById('walker');
+  const moveCountEl = document.getElementById('move-count');
+  const pillFace = document.getElementById('pill-face');
+  const pillName = document.getElementById('pill-name');
+
+  /* ---------- Build 27 Physical 3D Cubies ---------- */
+  const cubies = [];
+  const halfUnit = 3.6; // 7.2cqw / 2
+  const stickerBindings = []; // {el, zh, en} for instant live bilingual cube sticker updates!
+
+  function makeFaceHTML(spec, extraClass, tileInfo, bindKey){
+    let inner = '';
+    if (spec.img) inner = `<img src="${bank(spec.img)}" alt="">`;
+    else inner = `<span class="st-txt" data-bind="${bindKey}">${spec.zh || ''}</span>`;
+    const tileOverlay = tileInfo
+      ? `<div class="tile-img-wrap" data-ti="${tileInfo.r * 3 + tileInfo.c}"></div>`
+      : '';
+    return `<div class="cface ${extraClass}"><div class="sticker ${spec.cls}">${inner}${tileOverlay}</div></div>`;
+  }
+
+  let idx = 0;
+  let bindSeq = 0;
+  const specMap = {};
+  function regSpec(spec){
+    const k = 'b' + (bindSeq++);
+    if (!spec.img && (spec.zh || spec.en)) specMap[k] = {zh: spec.zh || '', en: spec.en || spec.zh || ''};
+    return k;
+  }
+
+  for (let gx = -1; gx <= 1; gx++) {
+    for (let gy = -1; gy <= 1; gy++) {
+      for (let gz = -1; gz <= 1; gz++) {
+        const el = document.createElement('div');
+        el.className = 'cubie';
+
+        const fi = (gy + 1) * 3 + (gx + 1);
+        const ri = (gy + 1) * 3 + (1 - gz);
+        const li = (gy + 1) * 3 + (gz + 1);
+        const ti = (gz + 1) * 3 + (gx + 1);
+
+        const frontSpec = gz === 1  ? FRONT_GRID[fi] : {cls:'st-dark', zh:'', en:''};
+        const backSpec  = gz === -1 ? BACK_GRID[fi]  : {cls:'st-dark', zh:'', en:''};
+        const rightSpec = gx === 1  ? RIGHT_GRID[ri] : {cls:'st-dark', zh:'', en:''};
+        const leftSpec  = gx === -1 ? LEFT_GRID[li]  : {cls:'st-dark', zh:'', en:''};
+        const topSpec   = gy === -1 ? TOP_GRID[ti]   : {cls:'st-dark', zh:'', en:''};
+        const botSpec   = gy === 1  ? BOT_GRID[ti]   : {cls:'st-dark', zh:'', en:''};
+
+        const tileInfo = gz === 1 ? {r: gy + 1, c: gx + 1} : null;
+
+        el.innerHTML =
+          makeFaceHTML(frontSpec, 'cf-f', tileInfo, regSpec(frontSpec)) +
+          makeFaceHTML(backSpec,  'cf-b', null,     regSpec(backSpec)) +
+          makeFaceHTML(rightSpec, 'cf-r', null,     regSpec(rightSpec)) +
+          makeFaceHTML(leftSpec,  'cf-l', null,     regSpec(leftSpec)) +
+          makeFaceHTML(topSpec,   'cf-t', null,     regSpec(topSpec)) +
+          makeFaceHTML(botSpec,   'cf-d', null,     regSpec(botSpec));
+
+        el.querySelectorAll('.st-txt').forEach(node => {
+          const sp = specMap[node.dataset.bind];
+          if (sp) stickerBindings.push({node, zh: sp.zh, en: sp.en});
+        });
+
+        rig.appendChild(el);
+        // Deterministic 3D outer scatter origin for the opening "fly-in assembly" animation!
+        const ang1 = (idx / 27) * Math.PI * 2 + (gy + 1) * 0.9;
+        const distR = 46 + (idx % 4) * 11;
+        const scX = Math.cos(ang1) * distR;
+        const scY = Math.sin(ang1) * (distR * 0.68) + gy * 12;
+        const scZ = -260 + (idx % 5) * 115;
+        const qScat = qMul(qAxis(1, 0, 0, (idx * 0.9) % 3), qAxis(0, 1, 0, (idx * 1.3) % 3));
+        // Stagger order: center core first -> faces -> edges -> corners so it builds cleanly inside-out!
+        const manhattan = Math.abs(gx) + Math.abs(gy) + Math.abs(gz); // 0..3
+        const flyDelay = manhattan * 0.11 + ((idx * 7) % 9) * 0.032;
+
+        cubies.push({
+          id: idx++,
+          el,
+          // Original & current integer grid positions inside the real Rubik's Cube
+          ox: gx, oy: gy, oz: gz,
+          gx, gy, gz,
+          qCube: [0, 0, 0, 1],
+          // Scatter origin for opening fly-in assembly
+          scatter: [scX, scY, scZ],
+          qScatter: qScat,
+          flyDelay,
+          // Live interpolated world state
+          pos: [scX * 8, scY * 8, scZ],
+          q: qScat,
+          sc: [0.35, 0.35, 0.35],
+          // Per-tile flip boost for FACE 03
+          flipExtra: 0,
+          tileWrap: el.querySelector('.tile-img-wrap')
+        });
+      }
+    }
+  }
+
+  // Cached viewport width so renderLoop NEVER triggers layout reflow!
+  let cachedW = 728;
+  // Position the 6 local faces of each cubie dynamically when viewport resizes
+  function updateCubieFaceOffsets(){
+    cachedW = app.clientWidth || 728;
+    const h = (halfUnit * cachedW / 100).toFixed(2);
+    rig.querySelectorAll('.cf-f').forEach(f => f.style.transform = `translateZ(${h}px)`);
+    rig.querySelectorAll('.cf-b').forEach(f => f.style.transform = `rotateY(180deg) translateZ(${h}px)`);
+    rig.querySelectorAll('.cf-r').forEach(f => f.style.transform = `rotateY(90deg) translateZ(${h}px)`);
+    rig.querySelectorAll('.cf-l').forEach(f => f.style.transform = `rotateY(-90deg) translateZ(${h}px)`);
+    rig.querySelectorAll('.cf-t').forEach(f => f.style.transform = `rotateX(90deg) translateZ(${h}px)`);
+    rig.querySelectorAll('.cf-d').forEach(f => f.style.transform = `rotateX(-90deg) translateZ(${h}px)`);
+  }
+  updateCubieFaceOffsets();
+  window.addEventListener('resize', updateCubieFaceOffsets);
+
+  /* ---------- Real Rubik's Cube Layer-Twist + Bulletproof Solve + Opening Fly-In ---------- */
+  let twistQueue = [];
+  let moveHistory = [];
+  let activeTwist = null;
+  let totalMoves = 0;
+  let solvePending = false;
+
+  // Opening 27-cubie fly-in assembly timeline
+  let assembleStart = performance.now();
+  let assembling = true;
+  const ASSEMBLE_TOTAL = 2100; // ms for all 27 cubies to fly in & snap cleanly into the cube
+
+  function easeOutQuint(t){ return 1 - Math.pow(1 - t, 5); }
+  function clamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  function replayAssemble(){
+    // Reset solved state cleanly & fly all 27 cubies in from 3D space!
+    twistQueue = [];
+    moveHistory = [];
+    activeTwist = null;
+    solvePending = false;
+    totalMoves = 0;
+    moveCountEl.textContent = '00';
+    cubies.forEach(c => {
+      c.gx = c.ox; c.gy = c.oy; c.gz = c.oz;
+      c.qCube = [0, 0, 0, 1];
+    });
+    targetYaw = -0.58;
+    targetPitch = -0.38;
+    assembling = true;
+    assembleStart = performance.now();
+    clickSound(440, 0.05);
+  }
+
+  function enqueueTwist(axis, layer, dir, record=true, speed=340){
+    if (assembling) assembling = false;
+    twistQueue.push({axis, layer, dir, record, speed});
+  }
+
+  function commitSolvedGuarantee(){
+    cubies.forEach(c => {
+      c.gx = c.ox; c.gy = c.oy; c.gz = c.oz;
+      c.qCube = [0, 0, 0, 1];
+    });
+    moveHistory = [];
+    totalMoves = 0;
+    moveCountEl.textContent = '00';
+    targetYaw = -0.58;
+    targetPitch = -0.38;
+    solvePending = false;
+    clickSound(660, 0.06);
+  }
+
+  function stepTwist(now){
+    if (!activeTwist && twistQueue.length > 0 && currentFace === 0) {
+      const next = twistQueue.shift();
+      activeTwist = { ...next, start: now, progress: 0 };
+      clickSound(next.dir > 0 ? 520 : 390, 0.05);
+    }
+    if (!activeTwist) {
+      if (solvePending && twistQueue.length === 0) commitSolvedGuarantee();
+      return;
+    }
+    const elapsed = now - activeTwist.start;
+    const t = Math.min(1, elapsed / activeTwist.speed);
+    activeTwist.progress = t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
+
+    if (t >= 1) {
+      const {axis, layer, dir, record} = activeTwist;
+      const ang = dir * Math.PI * 0.5;
+      const qStep = axis==='x' ? qAxis(1,0,0,ang) : (axis==='y' ? qAxis(0,1,0,ang) : qAxis(0,0,1,ang));
+      cubies.forEach(c => {
+        const match = (axis==='x' && c.gx===layer) || (axis==='y' && c.gy===layer) || (axis==='z' && c.gz===layer);
+        if (!match) return;
+        const nv = rotVec([c.gx, c.gy, c.gz], qStep);
+        c.gx = Math.round(nv[0]);
+        c.gy = Math.round(nv[1]);
+        c.gz = Math.round(nv[2]);
+        c.qCube = qMul(qStep, c.qCube);
+      });
+      if (record) {
+        moveHistory.push({axis, layer, dir});
+        totalMoves = moveHistory.length;
+      } else {
+        totalMoves = Math.max(0, totalMoves - 1);
+      }
+      moveCountEl.textContent = String(totalMoves).padStart(2, '0');
+      activeTwist = null;
+
+      // If user clicked Solve while a twist was mid-flight, now queue the full clean reverse!
+      if (solvePending && twistQueue.length === 0) {
+        if (moveHistory.length > 0) {
+          const rev = moveHistory.slice().reverse();
+          moveHistory = [];
+          rev.forEach(m => twistQueue.push({axis:m.axis, layer:m.layer, dir:-m.dir, record:false, speed:180}));
+        } else {
+          commitSolvedGuarantee();
+        }
+      }
+    }
+  }
+
+  function randomTwist(count=1, speed=340){
+    solvePending = false;
+    const axes = ['x','y','z'];
+    const layers = [-1, 1];
+    for (let k=0; k<count; k++) {
+      const axis = axes[Math.floor(Math.random()*3)];
+      const layer = layers[Math.floor(Math.random()*2)];
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      enqueueTwist(axis, layer, dir, true, speed);
+    }
+  }
+  function solveCube(){
+    assembling = false;
+    // Cancel any unstarted scramble moves immediately
+    twistQueue = [];
+    // Smoothly bring camera back to crisp front view
+    targetYaw = -0.58;
+    targetPitch = -0.38;
+    if (activeTwist) {
+      // Wait for current mid-flight slice to finish (~150ms), then automatically unwind everything!
+      solvePending = true;
+      return;
+    }
+    if (moveHistory.length === 0) {
+      commitSolvedGuarantee();
+      return;
+    }
+    const rev = moveHistory.slice().reverse();
+    moveHistory = [];
+    solvePending = true;
+    rev.forEach(m => twistQueue.push({axis:m.axis, layer:m.layer, dir:-m.dir, record:false, speed:180}));
+  }
+
+  /* ---------- Complete Bilingual Dictionary (中文 / English) ---------- */
+  let lang = 'zh';
+
+  const FACES = [
+    {code:'HOME', zh:'首页魔方',     en:'Cube Cover',       theme:'light'},
+    {code:'01',   zh:'关于周凯欣',   en:'About Cash',       theme:'light'},
+    {code:'02',   zh:'九宫格项目墙', en:'3×3 Case Wall',    theme:'dark'},
+    {code:'03',   zh:'重点数据展示', en:'Key Metrics',      theme:'blue'},
+    {code:'04',   zh:'阶梯成长经历', en:'Career Journey',   theme:'light'},
+    {code:'05',   zh:'核心技能与联系', en:'Skills & Contact', theme:'dark'}
+  ];
+
+  const I18N = {
+    zh: {
+      tbRole: '周凯欣 · 短视频与内容运营',
+      status: '求职中',
+      sfxOn: '音效 开', sfxOff: '音效 关',
+      dirBtn: '目录 ⊞', dirTitle: 'CASH³ · 作品集目录', dirClose: '关闭 ×',
+      langBtn: '中 / EN',
+      f1Name: '周凯欣',
+      f1Roles: '短视频运营<i>·</i>新媒体运营<i>·</i>平台运营<i>·</i>编导',
+      f1Edu: '上戏编导 × CityU 创意媒体硕士',
+      f1Perf: '纯自然流单月变现 <b>230W+</b><br>全网涨粉 <b>200W+</b>',
+      f1Enter: '进入作品集 →',
+      f1LegH: '作品集目录 · 一键直达',
+      f1Leg: ['个人简介与核心战绩','九宫格爆款案例墙','重点数据展示','阶梯成长经历','核心技能与联系我'],
+      btnTwist: '↻ 转一层', btnScramble: '打乱', btnSolve: '一键还原', btnSolveDone: '还原中 ✓',
+      btnAssemble: '重播飞入', btnAssembleRun: '飞入组装中...',
+      f1PlayHint: '按住魔方拖拽 360° 旋转 · 真实单层可转',
+      f2Name: '周凯欣 · Cash Zhou',
+      f2Sub: '广东深圳 · 英语工作语言 IELTS 7.5 · 新媒体运营 · IP 操盘手',
+      f2Edu: [
+        {sch:'香港城市大学 · 创意媒体 硕士', deg:'全英文授课 · 2023.09 – 2024.10', courses:'主修：新媒体理论与实践 · 媒体与文化研究 · 新媒体美学', alt:false},
+        {sch:'上海戏剧学院 · 广播电视编导 本科', deg:'GPA 3.94 · 专业第 2 · 2019.09 – 2023.06', courses:'主修：导演视听语言 · 电视节目策划 · 传播学', alt:true}
+      ],
+      f2Bio: '你好！我是周凯欣，一名兼具<em>编导叙事力</em>与<em>带货变现能力</em>的短视频内容运营。擅长从 0 到 1 跑通「人设起号—爆款引流—带货转化」闭环，把观点输出做成全网热搜，推动路人从观看、互动到关注下单，真正沉淀为粉丝与消费者。',
+      f2Stats: [
+        {v:'230W+', s:'单月最高自然流变现', dark:false},
+        {v:'1000W+', s:'爆款视频最高播放量', dark:true},
+        {v:'200W+', s:'操盘 IP 全网累计粉丝', dark:false}
+      ],
+      f2Tags: [
+        {t:'200w+变现', c:'y'},{t:'1000w+播放', c:'b'},{t:'200w+粉丝', c:''},{t:'热搜爆款', c:''},
+        {t:'上戏', c:''},{t:'编导', c:''},{t:'CityU', c:'b'},{t:'平遥电影节', c:''}
+      ],
+      f3Hint: '点左侧切换项目 · 点右侧九宫格任意格展开完整详情 ↻',
+      f3OpenBtn: '展开完整项目详情与数据截图 ↗',
+      f3MosaicBadge: '点击九宫格任意格 · 进入项目详情 ↗',
+      f3DetLHint: '点击卡片放大播放并查看单条数据拆解',
+      f3Back: '← 返回项目墙',
+      lbClose: '关闭 ×',
+      lbPlay: '▶ 开始播放视频',
+      lbBackCover: '↺ 返回封面',
+      lbZoomProof: '点击后台截图可全屏放大',
+      lbProofBack: '← 返回视频与解读',
+      lbFallbackTip: '<b>本地高清原片：</b>在 Chrome / Safari 中打开本地 index.html 即可直接播放完整视频。',
+      f4Kicker: 'ORGANIC GROWTH · PURE NATURAL TRAFFIC',
+      f4Title: '纯自然流 0 投流，<br>核心数据全维突破。',
+      f4DescDefault: '27 块魔方自动拆解堆叠为 4 根 3D 战绩柱：跨家庭教育、传统文化、营养养生三赛道验证，同时跑通流量破圈、涨粉沉淀与课程高转化变现。',
+      f4Cards: [
+        {v:'16W+', s:'单条带货最高'},
+        {v:'5000W', s:'快影AI模板使用'},
+        {v:'+50%', s:'TCL海外点击率'}
+      ],
+      f4Btn: '查看阶梯成长经历 04 →',
+      f4Bars: [
+        {v:'1190W', s:'最高播放'},
+        {v:'837W', s:'热搜爆款'},
+        {v:'230W+', s:'单月变现'},
+        {v:'75.4W', s:'单条转发'}
+      ],
+      f5Nav: ['01 上戏编导','02 TCL 海外','03 快手快影','04 CityU 硕士','05 看见文化'],
+      f6Title: '核心<em>技能</em> &amp; 联系我',
+      f6LangTag: 'ENGLISH · 工作语言',
+      f6LangScore: 'IELTS 7.5 · CET-6 592',
+      f6LangH: '全英文留学与海外业务实战能力',
+      f6LangP: '香港城市大学全英文授课硕士，具备 TCL 雷鸟欧美六国（美/英/澳/加/意/法）全英文平台运营、竞品影片评估与跨文化文案落地经验。',
+      f6IeltsBadge: 'IELTS 7.5 · CEFR C1',
+      f6IeltsTitle: '官方雅思成绩单',
+      f6IeltsSub: '听 8.0 · 读 8.5 · 说 7.0 · 点击放大 ↗',
+      f6Skills: [
+        {k:'01 · NARRATIVE', t:'编导叙事 × 剪辑网感', p:'上戏编导科班出身，熟练 PR、剪映等剪辑软件，可独立跑通短片创作全流程；兼具剧情短片与网感短视频创作能力，对黄金 3 秒与网络热点高度敏感。'},
+        {k:'02 · GROWTH',    t:'纯自然流 × 商业变现', p:'在专家 IP 操盘中跑通「破圈—吸粉—带货」全链路，也在个人自媒体实践中达成低粉高变现成果，沉淀出可复用的流量与变现方法论，支撑账号长期复利增长。'},
+        {k:'03 · AI WORKFLOW', t:'AI 提效 × 数字人带货', p:'擅长借助 AI 工具深度拆解爆款结构，独立撰稿并落地 AI 数字人带货转化；同时将 AI 融入日常选题、文案与剪辑流程，大幅提升内容生产与工作效率。'}
+      ],
+      f6Contact: ['微信：oopZ_24','电话：19821291821','邮箱：403505426@qq.com'],
+      f6CopyHint: '点击均可复制',
+      f6Welcome: '很高兴认识你！欢迎随时联系我聊内容、聊增长，期待一起做出下一个爆款！',
+      copiedPrefix: '已复制：',
+      dock: ['首页魔方','01 简介','02 项目墙','03 重点数据','04 成长经历','05 技能/联系'],
+      dirCards: [
+        {s:'HOME', t:'首页魔方', d:'飞入组装 · 拖拽与单层可转'},
+        {s:'01',   t:'关于周凯欣', d:'个人简介 · 8 个核心标签'},
+        {s:'02',   t:'3×3 九宫格项目墙', d:'暗黑展厅 · 4 大代表案例'},
+        {s:'03',   t:'重点数据展示', d:'27 块魔方重组为核心战绩'},
+        {s:'04',   t:'阶梯成长经历', d:'5 步履历 · 小人飞入攀升'},
+        {s:'05',   t:'核心技能与联系', d:'雅思 7.5 凭证 · 一键复制'}
+      ],
+      belowTip: '<b>交互提示：</b>右上角可一键切换「中 / EN」双语；滚动滚轮、按 ← / → 或点底部导航切换 3D 魔方场景。',
+      belowVer: 'CASH³ · 中英双语交互版'
+    },
+    en: {
+      tbRole: 'Cash Zhou · Short-Video & Content Ops',
+      status: 'Open to Work',
+      sfxOn: 'SFX On', sfxOff: 'SFX Off',
+      dirBtn: 'Index ⊞', dirTitle: 'CASH³ · Portfolio Directory', dirClose: 'Close ×',
+      langBtn: 'EN / 中',
+      f1Name: 'Cash Zhou',
+      f1Roles: 'Short-Video Ops<i>·</i>New Media<i>·</i>Platform Ops<i>·</i>Director',
+      f1Edu: 'STA Directing (BA) × CityU Creative Media (MA)',
+      f1Perf: '<b>¥2.3M+</b> Monthly Organic GMV<br><b>2M+</b> Total Followers Built',
+      f1Enter: 'Explore Portfolio →',
+      f1LegH: 'PORTFOLIO INDEX · JUMP TO',
+      f1Leg: ['About Me & Key Metrics','3×3 Viral Case Wall','Key Metrics','Career Journey','Core Skills & Contact'],
+      btnTwist: '↻ Twist', btnScramble: 'Scramble', btnSolve: 'Reset Cube', btnSolveDone: 'Resetting ✓',
+      btnAssemble: 'Replay Intro', btnAssembleRun: 'Assembling...',
+      f1PlayHint: 'Drag to orbit 360° · Playable 3×3 slices',
+      f2Name: 'Cash Zhou · 周凯欣',
+      f2Sub: 'Shenzhen · IELTS 7.5 Working Language · New Media Ops · IP Strategist',
+      f2Edu: [
+        {sch:'City University of Hong Kong · MA Creative Media', deg:'English-taught · 2023.09 – 2024.10', courses:'Courses: New Media Practice · Media & Culture · Aesthetics', alt:false},
+        {sch:'Shanghai Theatre Academy · BA TV Directing', deg:'GPA 3.94 · #2 in Major · 2019.09 – 2023.06', courses:'Courses: Visual Storytelling · TV Show Design · Comm.', alt:true}
+      ],
+      f2Bio: 'Hello! I’m Cash Zhou — a short-video content operator combining <em>directing storytelling</em> with <em>commerce monetization</em>. I build full-funnel IP growth from 0 to 1 — turning sharp viewpoints into viral hits that move casual viewers from watching and engaging to following and buying.',
+      f2Stats: [
+        {v:'¥2.3M+', s:'Peak Monthly Organic GMV', dark:false},
+        {v:'10M+', s:'Top Viral Video Views', dark:true},
+        {v:'2M+', s:'Total IP Followers Built', dark:false}
+      ],
+      f2Tags: [
+        {t:'¥2M+ GMV', c:'y'},{t:'10M+ Views', c:'b'},{t:'2M+ Fans', c:''},{t:'Viral Hits', c:''},
+        {t:'STA', c:''},{t:'Directing', c:''},{t:'CityU', c:'b'},{t:'Pingyao Film Fest', c:''}
+      ],
+      f3Hint: 'Select a case on the left · Click any tile on the 3×3 wall for full deep-dive ↻',
+      f3OpenBtn: 'Open Full Case Deep-Dive & Proofs ↗',
+      f3MosaicBadge: 'Click any tile · Open Case Deep-Dive ↗',
+      f3DetLHint: 'Click any card to play video & view single-clip breakdown',
+      f3Back: '← Back to Cases',
+      lbClose: 'Close ×',
+      lbPlay: '▶ Play Video',
+      lbBackCover: '↺ Back to Cover',
+      lbZoomProof: 'Click backend proof to zoom full-size',
+      lbProofBack: '← Back to Video & Breakdown',
+      lbFallbackTip: '<b>Local HD Video:</b> Open index.html directly in Chrome or Safari to play the full MP4.',
+      f4Kicker: 'ORGANIC GROWTH · ZERO PAID ADS',
+      f4Title: 'Zero Paid Traffic,<br>Breakthrough Metrics.',
+      f4DescDefault: 'All 27 cubies morph into 4 isometric 3D metric bars — validated across Family Education, Traditional Culture, and Nutrition IPs for viral reach, follower growth, and direct course sales.',
+      f4Cards: [
+        {v:'¥160K+', s:'Top Single-Video Sales'},
+        {v:'50M', s:'Kwai AI Template Uses'},
+        {v:'+50%', s:'TCL Global CTR Lift'}
+      ],
+      f4Btn: 'View Career Journey 04 →',
+      f4Bars: [
+        {v:'11.9M', s:'Top Views'},
+        {v:'8.37M', s:'Trending Hit'},
+        {v:'¥2.3M+', s:'Monthly GMV'},
+        {v:'754K', s:'Viral Shares'}
+      ],
+      f5Nav: ['01 STA Directing','02 TCL Global','03 Kuaishou','04 CityU MA','05 Kanjian Tech'],
+      f6Title: 'Core <em>Skills</em> &amp; Contact',
+      f6LangTag: 'ENGLISH · WORKING LANGUAGE',
+      f6LangScore: 'IELTS 7.5 · CET-6 592',
+      f6LangH: 'English-Taught Master’s & Global Platform Ops',
+      f6LangP: 'Completed English-taught MA at CityU Hong Kong, plus multi-country English operations (US/UK/AU/CA/IT/FR), film evaluation & global copywriting at TCL FFalcon.',
+      f6IeltsBadge: 'IELTS 7.5 · CEFR C1',
+      f6IeltsTitle: 'Official IELTS Report',
+      f6IeltsSub: 'L 8.0 · R 8.5 · S 7.0 · Click to Zoom ↗',
+      f6Skills: [
+        {k:'01 · NARRATIVE', t:'Directing × Editorial Craft', p:'STA Directing graduate fluent in Premiere Pro & Jianying, leading short-film production end-to-end while pairing narrative craft with sharp 3-sec hooks & trend sensitivity.'},
+        {k:'02 · GROWTH',    t:'Organic Growth × Sales', p:'Proven end-to-end reach-to-sales loops across expert IPs plus low-follower, high-conversion solo monetization — distilled into a repeatable playbook for long-term growth.'},
+        {k:'03 · AI WORKFLOW', t:'AI Efficiency × Avatar Sales', p:'Uses AI to deconstruct viral hooks and ship self-scripted AI digital-human commerce videos, while integrating AI across daily ideation & production to multiply work efficiency.'}
+      ],
+      f6Contact: ['WeChat: oopZ_24','Phone: 19821291821','Email: 403505426@qq.com'],
+      f6CopyHint: 'Click any to copy',
+      f6Welcome: 'So glad we met! Feel free to reach out anytime to talk content, growth & our next viral hit!',
+      copiedPrefix: 'Copied: ',
+      dock: ['Cube','01 About','02 Cases','03 Metrics','04 Career','05 Skills'],
+      dirCards: [
+        {s:'HOME', t:'3D Cube Cover', d:'Fly-in assembly · Playable 3×3'},
+        {s:'01',   t:'About Cash Zhou', d:'Bio · Metrics · 8 Core Tags'},
+        {s:'02',   t:'3×3 Case Wall', d:'Dark gallery · 4 Flagship Cases'},
+        {s:'03',   t:'Key Metrics', d:'27 cubies morphed into highlights'},
+        {s:'04',   t:'Career Journey', d:'5 milestones · Flying walker climb'},
+        {s:'05',   t:'Core Skills & Contact', d:'IELTS 7.5 proof · One-click copy'}
+      ],
+      belowTip: '<b>Tip:</b> Click "EN / 中" top-right to switch language anytime; scroll, press ← / →, or click bottom tabs to morph all 27 cubies.',
+      belowVer: 'CASH³ · Bilingual Interactive Edition'
+    }
+  };
+
+  const PROJECTS = [
+    {
+      mosaic:[
+        {cls:'tm-blue',   chZh:'沈', chEn:'SHEN'},
+        {cls:'tm-yellow', chZh:'奕', chEn:'YI'},
+        {cls:'tm-blue',   chZh:'斐', chEn:'FEI'},
+        {img:'cube_shen_boardgame'},
+        {cls:'tm-yellow', kZh:'230W+', sZh:'单月变现', kEn:'¥2.3M+', sEn:'MO GMV'},
+        {img:'cube_shen_persona'},
+        {cls:'tm-sky',    kZh:'', sZh:''},
+        {img:'shen_cov_course'},
+        {cls:'tm-navy',   kZh:'50W+', sZh:'全网粉丝', kEn:'500K+', sEn:'FANS'}
+      ],
+      gallery:[
+        {
+          type:'video', key:'shen_cov_course', videoSrc:'./media/shen_course.mp4', dur:'04:49',
+          badgeZh:'▶ 课程带货', badgeEn:'▶ Course Sales', badgeColor:'y',
+          zh:'课程带货 · ¥16.4W', zhSub:'仅 3,195 赞 · 413 单',
+          en:'Course Clip · ¥164K', enSub:'3,195 likes · 413 orders',
+          companionImg:'shen_gmv16',
+          companionZh:'单条带货后台数据（¥164,326）', companionEn:'Single-Clip GMV Backend (¥164,326)',
+          modal:{
+            zh:{
+              tag:'高转化课程带货视频',
+              title:'《为什么教授也出来卖课？因为育儿不该这么辛苦》',
+              stats:[{t:'单条成交 ¥164,326',hi:true},{t:'仅 3,195 点赞',hi:true},{t:'77.8W 播放'},{t:'GPM ¥211.16'},{t:'413 单'}],
+              note:'一条仅 <b>3,195 点赞</b>的垂直口播视频，在 0 投流前提下直接跑出 <b>¥164,326</b> 单条成交与 <b>¥211.16</b> 千次观看成交额（GPM）。用正面回应“教授卖课”质疑的真诚切口建立信任，精准击中家长痛点，属于极高转化的自然流带货模型。'
+            },
+            en:{
+              tag:'High-Conversion Course Video',
+              title:'"Why Does a Professor Sell Courses? Parenting Shouldn’t Be This Hard"',
+              stats:[{t:'¥164,326 GMV',hi:true},{t:'Only 3,195 Likes',hi:true},{t:'778K Views'},{t:'GPM ¥211.16'},{t:'413 Orders'}],
+              note:'With only <b>3,195 likes</b> and zero ad spend, this single organic clip generated <b>¥164,326</b> in course sales (<b>¥211.16 GPM</b>) — proving ultra-high trust conversion by addressing skepticism head-on.'
+            }
+          }
+        },
+        {
+          type:'video', key:'shen_cov_boardgame', videoSrc:'./media/shen_boardgame.mp4', dur:'06:47',
+          badgeZh:'▶ 桌游带货', badgeEn:'▶ Product Sales', badgeColor:'y',
+          zh:'益智桌游带货 · ¥13.3W', zhSub:'仅 1,684 赞 · GPM ¥295',
+          en:'Boardgame Clip · ¥133K', enSub:'1,684 likes · GPM ¥295',
+          companionImg:'shen_gmv13',
+          companionZh:'单条带货后台数据（¥132,878）', companionEn:'Single-Clip GMV Backend (¥132,878)',
+          modal:{
+            zh:{
+              tag:'高客单益智桌游带货',
+              title:'《孩子遇到难题就发脾气 这是他的潜力在敲门》',
+              stats:[{t:'单条成交 ¥132,878',hi:true},{t:'仅 1,684 点赞',hi:true},{t:'GPM ¥295.07',hi:true},{t:'45.0W 播放'},{t:'445 单'}],
+              note:'仅 <b>1,684 点赞、45 万播放</b>，单条自然流成交高达 <b>¥132,878</b>、千次观看成交额（GPM）冲上 <b>¥295.07</b>。从家长最焦虑的“孩子遇挫发脾气”场景自然切入《玩转专注力套装》桌游演示，实现超预期的高效种草下单。'
+            },
+            en:{
+              tag:'High-GPM Product Commerce Video',
+              title:'"When Kids Lose Their Temper on Hard Tasks, Potential Is Knocking"',
+              stats:[{t:'¥132,878 GMV',hi:true},{t:'Only 1,684 Likes',hi:true},{t:'GPM ¥295.07',hi:true},{t:'450K Views'},{t:'445 Orders'}],
+              note:'Generating <b>¥132,878</b> from just <b>1,684 likes</b> and 450K views (<b>¥295.07 GPM</b>), this video pairs a relatable parenting pain point with live focus-game demonstration for standout conversion efficiency.'
+            }
+          }
+        },
+        {
+          type:'video', key:'shen_cov_report', videoSrc:'./media/shen_report.mp4', dur:'12:33',
+          badgeZh:'▶ 热搜爆款', badgeEn:'▶ Trending Hit', badgeColor:'sky',
+          zh:'被投诉回应 · 837.3W', zhSub:'单条涨粉 7.1W · 13.0W 赞',
+          en:'Trending Reply · 8.37M', enSub:'+71K fans · 130K likes',
+          companionImg:'shen_837w',
+          companionZh:'单条播放与涨粉后台（837.3W / +7.1W 粉）', companionEn:'Single-Clip Data (8.37M / +71K Fans)',
+          modal:{
+            zh:{
+              tag:'热点流量破圈视频',
+              title:'《即使遭受误解非议 我自己始终看得起自己》',
+              stats:[{t:'837.3W 播放',hi:true},{t:'单条涨粉 7.1W',hi:true},{t:'13.0W 点赞'},{t:'8.5W 推荐'},{t:'均播 91.9 秒'}],
+              note:'在“复旦教授被小学家长举报”社会热点发酵时 24 小时内迅速定调回应，用真诚克制的学者表达扭转舆论并引发全网共情，纯自然流斩获 <b>837.3 万播放、13 万点赞、单条涨粉 7.1 万</b>（均播 91.93 秒），强势拉升 IP 公域影响力与转粉率。'
+            },
+            en:{
+              tag:'Viral Trend Breakout Video',
+              title:'"Standing Firm Through Misunderstanding & Controversy"',
+              stats:[{t:'8.37M Views',hi:true},{t:'+71K Followers',hi:true},{t:'130K Likes'},{t:'85K Recs'},{t:'91.9s Avg Watch'}],
+              note:'Launched within 24 hours of a trending public debate, this sincere scholarly response reached <b>8.37M organic views, 130K likes & +71K followers from one clip</b> (91.93s avg watch time).'
+            }
+          }
+        },
+        {
+          type:'video', wideSplit:true, key:'shen_cov_persona', videoSrc:'./media/shen_persona.mp4', dur:'12:17',
+          badgeZh:'▶ 人设流量视频', badgeEn:'▶ Persona Viral', badgeColor:'sky',
+          zh:'教授爸妈生了个学渣儿子', zhMetric:'双平台 660W+ 播放', zhSub:'单条吸粉近 4W · 视频号 377.6W + 抖音 282.3W',
+          en:'Professor Parents, Struggling Son', enMetric:'6.6M+ Cross-Platform', enSub:'~40K followers gained · Channels 3.77M + Douyin 2.82M',
+          companionImg:'shen_660w',
+          companionZh:'视频号 + 抖音双平台数据（合计 660W+ / 涨粉近 4W）', companionEn:'Channels + Douyin Data (6.6M+ / ~40K Fans)',
+          modal:{
+            zh:{
+              tag:'反差人设吸粉视频',
+              title:'《教授爸妈生了个学渣儿子 为什么我松弛不焦虑》',
+              stats:[{t:'双平台 660W+ 播放',hi:true},{t:'单条吸粉近 4W',hi:true},{t:'视频号 377.6W'},{t:'抖音 282.3W'},{t:'均播 86.4 秒'}],
+              note:'抓住“复旦教授 × 学渣儿子”的极致身份反差，用真实松弛的家庭故事打破家长教育焦虑，在视频号（377.6W 播放 / +3.0W 粉）与抖音（282.3W 播放 / 封面点击率 10.63% / +9,089 粉）双平台爆发，高效完成「观看 → 认同人设 → 关注沉淀」闭环。'
+            },
+            en:{
+              tag:'Persona-Building Viral Video',
+              title:'"Professor Parents Raising a Struggling Kid Without Anxiety"',
+              stats:[{t:'6.6M+ Combined Views',hi:true},{t:'~40K Followers Gained',hi:true},{t:'Channels 3.77M'},{t:'Douyin 2.82M'},{t:'10.6% Cover CTR'}],
+              note:'Leveraging the striking contrast of Fudan professors raising a struggling son, this candid story hit <b>3.77M on WeChat Channels (+30K fans) & 2.82M on Douyin (10.6% cover CTR)</b>, converting viewers into aligned followers.'
+            }
+          }
+        },
+        {
+          type:'dual', wideSplit:true, key:'xhs', key2:'shen_wx_fans',
+          badgeZh:'双平台粉丝凭证', badgeEn:'Dual-Platform Fans', badgeColor:'y',
+          zh:'小红书 + 视频号主页', zhMetric:'50W+ 全平台粉', zhSub:'小红书 16.4W · 视频号 31.2W（点开看双图）',
+          en:'RedNote + WeChat Channels', enMetric:'500K+ Total Fans', enSub:'RedNote 164K · Channels 312K (2 proofs)',
+          dualLabelsZh:['小红书主页','16.4W 粉丝 · 78.6W 赞藏','视频号主页','31.2W 粉丝'],
+          dualLabelsEn:['RedNote Profile','164K Fans · 786K Likes','WeChat Channels','312K Fans'],
+          modal:{
+            zh:{
+              tag:'全平台公域粉丝矩阵',
+              title:'小红书 16.4W + 视频号 31.2W · 全平台累计 50W+ 粉丝',
+              stats:[{t:'全平台 50W+ 粉丝',hi:true},{t:'视频号 31.2W 粉',hi:true},{t:'小红书 16.4W 粉'},{t:'小红书 78.6W 赞藏'}],
+              note:'统筹小红书、视频号、抖音多平台差异化分发与精准人设运营，<b>纯自然流累计沉淀 50W+ 高黏性家长粉丝</b>（其中视频号 31.2 万粉、小红书 16.4 万粉 / 78.6 万赞藏），构建起持续复购的公域信任资产。'
+            },
+            en:{
+              tag:'Cross-Platform Follower Matrix',
+              title:'RedNote 164K + WeChat Channels 312K · 500K+ Total Followers',
+              stats:[{t:'500K+ Total Fans',hi:true},{t:'Channels 312K',hi:true},{t:'RedNote 164K'},{t:'786K Likes & Saves'}],
+              note:'Coordinated tailored organic distribution across WeChat Channels (<b>312K</b>), RedNote (<b>164K</b> / 786K likes & saves), and Douyin — building <b>500K+ high-trust parenting followers</b> with zero ad spend.'
+            }
+          }
+        }
+      ],
+      zh:{
+        eyebrow:'PROJECT 01 / 04 · 家庭教育主力 IP',
+        title:'沈奕斐 · 热点破圈与自然流带货',
+        sub:'围绕复旦社会学教授人设与社会热点快速操盘，单条斩获 837.3 万播放并登热搜；纯自然流 0 投流跑通「破圈—信任—下单」闭环，单月最高变现 230W+。',
+        metric:'230万+ / 月',
+        mlbl:'单条带货最高 16.4万 · 全平台 50万+ 粉',
+        listTitle:'01 沈奕斐 · 家庭教育主力 IP', listVal:'230W+/月',
+        detLTitle:'沈奕斐 · 家庭教育主力 IP',
+        kpis:['单月变现 230W+','单条带货 16.4W','837.3W 登热搜','0 投流纯自然流'],
+        sections:[
+          {h:'01 项目背景与目标', p:'围绕复旦教授沈奕斐家庭教育赛道，从 0 到 1 搭建全平台公域矩阵，既要通过社会热点打破圈层建立专家公信力，又要让刷到视频的家长真正产生课程下单转化。'},
+          {h:'02 运营打法与核心动作', p:'在「被小学家长举报」热点爆发时快速筛选口播、定调回应，单条斩获 837.3 万播放、13 万赞登上热搜；带货侧围绕《松弛父母课》《玩转专注力》重做黄金 3 秒开头与转化钩子，统筹抖音、视频号、小红书排期与评论区成交引导。'},
+          {h:'03 落地结果与复盘', p:'纯自然流（广告消耗 ¥0）达成单月最高变现 230W+、单条带货最高 ¥164,326，全平台沉淀 50W+ 高信任家长粉丝，验证了「观点破圈 + 强卖点切片」的高 ROI 模型。'}
+        ]
+      },
+      en:{
+        eyebrow:'PROJECT 01 / 04 · FAMILY EDUCATION FLAGSHIP IP',
+        title:'Prof. Shen Yifei · Viral Trends & Organic Sales',
+        sub:'Built full-funnel growth for a Fudan sociology professor: 8.37M-view trending breakout plus zero-ad course conversion reaching ¥2.3M+ peak monthly GMV.',
+        metric:'¥2.3M+ / mo',
+        mlbl:'¥164K top single-video sales · 500K+ total followers',
+        listTitle:'01 Prof. Shen · Flagship Education IP', listVal:'¥2.3M+/mo',
+        detLTitle:'Prof. Shen · Family Education Flagship IP',
+        kpis:['¥2.3M+/mo GMV','¥164K Single Clip','8.37M Trending','¥0 Ad Spend'],
+        sections:[
+          {h:'01 Context & Goal', p:'Scaled Prof. Shen Yifei’s parenting IP from 0 to 1 across Douyin, WeChat Channels, and RedNote — balancing mainstream authority building with direct zero-ad course monetization.'},
+          {h:'02 Strategy & Execution', p:'Capitalized on a viral public debate within 24h to hit 8.37M views & 130K likes on hot search. Re-engineered opening hooks, pacing, and comment-section conversion funnels for flagship parenting courses.'},
+          {h:'03 Results & Takeaways', p:'Achieved ¥2.3M+ peak monthly GMV and ¥164,326 from a single short video with ¥0 paid ad spend, growing 500K+ high-trust followers.'}
+        ]
+      }
+    },
+    {
+      mosaic:[
+        {cls:'tm-yellow', chZh:'老', chEn:'LAO'},
+        {cls:'tm-blue',   chZh:'福', chEn:'FU'},
+        {cls:'tm-sky',    kZh:'120W+', sZh:'全网粉丝', kEn:'1.2M+', sEn:'FANS'},
+        {img:'cube_laofu_study'},
+        {cls:'tm-navy',   kZh:'千万+', sZh:'单条播放', kEn:'10M+', sEn:'VIRAL'},
+        {img:'lf_cov_kol', sq:true},
+        {cls:'tm-blue',   kZh:'', sZh:''},
+        {img:'lf_cov_film', sq:true},
+        {cls:'tm-yellow', kZh:'', sZh:''}
+      ],
+      gallery:[
+        {
+          type:'video', sqCover:true, key:'lf_cov_study', videoSrc:'./media/laofu_study.mp4', dur:'04:58',
+          badgeZh:'▶ 千万级爆款', badgeEn:'▶ 10M+ Viral', badgeColor:'y',
+          zh:'留学阴谋 · 1190.5W', zhSub:'37.1W 转发 · 29.6W 赞',
+          en:'Overseas Study · 11.9M', enSub:'371K shares · 296K likes',
+          companionImg:'lf_1190w',
+          companionZh:'单条千万播放数据（1190.5W）', companionEn:'11.9M Organic Data',
+          modal:{
+            zh:{
+              tag:'千万级自然流超级爆款',
+              title:'《揭露真实留学生圈子 西方文化正在摧毁孩子》',
+              stats:[{t:'1190.5W 播放',hi:true},{t:'37.1W 转发',hi:true},{t:'29.6W 点赞'},{t:'23.5W 推荐'},{t:'4,540 评论'}],
+              note:'精准击中家长对海外留学与价值观冲突的深层焦虑，前 3 秒强冲击力标题配合密集金句剪辑，纯自然流跑出 <b>1190.5 万播放、37.1 万次高转发</b>的千万级现象爆款，单条强势拉升全网认知度与涨粉。'
+            },
+            en:{
+              tag:'10M+ Mega-Viral Organic Video',
+              title:'"Inside Overseas Student Circles: Cultural Impact Exposed"',
+              stats:[{t:'11.9M Views',hi:true},{t:'371K Shares',hi:true},{t:'296K Likes'},{t:'235K Recs'},{t:'4,540 Comments'}],
+              note:'Tapping into deep parental concerns around overseas education, sharp 3-second framing and tight editorial pacing propelled this zero-ad clip to <b>11.9M views and 371K shares</b>.'
+            }
+          }
+        },
+        {
+          type:'video', sqCover:true, key:'lf_cov_kol', videoSrc:'./media/laofu_kol.mp4', dur:'05:08',
+          badgeZh:'▶ 热点破圈', badgeEn:'▶ Hot Debate', badgeColor:'sky',
+          zh:'网红抵制 · 286.7W', zhSub:'16.9W 点赞 · 1.1W 评论',
+          en:'Viral Critique · 2.86M', enSub:'169K likes · 11K comments',
+          companionImg:'lf_286w',
+          companionZh:'单条热点数据（286.7W 播放）', companionEn:'2.86M Viral Data',
+          modal:{
+            zh:{
+              tag:'高频热点爆款复刻',
+              title:'《警惕伪混血劣质网红！4000万人前直播辱华》',
+              stats:[{t:'286.7W 播放',hi:true},{t:'16.9W 点赞',hi:true},{t:'13.1W 推荐'},{t:'4.5W 转发'},{t:'1.1W 评论'}],
+              note:'紧跟全网争议热点快速切入文化立场，用高密度观点输出激发 <b>1.1 万条高热评论与 16.9 万点赞</b>，验证了强讨论度选题的稳定复刻能力与高互动权重。'
+            },
+            en:{
+              tag:'Repeatable Trending Formula',
+              title:'"Calling Out Viral Controversy · 2.86M Organic Views"',
+              stats:[{t:'2.86M Views',hi:true},{t:'169K Likes',hi:true},{t:'131K Recs'},{t:'45K Shares'},{t:'11K Comments'}],
+              note:'Responding rapidly to a heated public controversy with clear cultural positioning generated <b>169K likes and 11K comments</b>, sustaining strong algorithmic momentum.'
+            }
+          }
+        },
+        {
+          type:'video', sqCover:true, key:'lf_cov_film', videoSrc:'./media/laofu_film.mp4', dur:'03:26',
+          badgeZh:'▶ 抖音 35.7W / 快手 10W+ 赞', badgeEn:'▶ 357K DY · 100K+ KS', badgeColor:'sky',
+          zh:'爱国电影 · 跨平台爆赞', zhSub:'抖音 35.7W 赞 · 快手 10W+ 赞',
+          en:'Cultural Film · Multi-Platform', enSub:'Douyin 357K · Kuaishou 100K+ likes',
+          companionImg:'laofu',
+          companionZh:'抖音单条 35.7W 点赞', companionEn:'Douyin Single-Clip 357K Likes',
+          modal:{
+            zh:{
+              tag:'情绪共鸣跨平台爆款',
+              title:'《勿忘国耻 守住文化阵地》',
+              stats:[{t:'抖音 35.7W 点赞',hi:true},{t:'快手 10W+ 点赞',hi:true},{t:'多平台同步破圈'}],
+              note:'借势暑期热映历史题材电影情绪节点，将传统文化立场与影评叙事融合，单条在<b>抖音斩获 35.7 万点赞</b>，并在<b>快手同步突破 10W+ 点赞</b>，验证跨平台爆款内容策划与情绪节奏把控力。'
+            },
+            en:{
+              tag:'Cross-Platform High-Resonance Hit',
+              title:'"Guarding Cultural Roots · 357K Douyin & 100K+ Kuaishou Likes"',
+              stats:[{t:'357K Douyin Likes',hi:true},{t:'100K+ Kuaishou Likes',hi:true},{t:'Cross-Platform Hit'}],
+              note:'Timed to a major historical film release, combining cultural commentary with emotional storytelling achieved <b>357K likes on Douyin and 100K+ likes on Kuaishou</b>.'
+            }
+          }
+        },
+        {
+          type:'profile', wideSplit:true, containThumb:true, key:'lf_wx_fans',
+          badgeZh:'视频号主力阵地', badgeEn:'WeChat Channels Hub', badgeColor:'y',
+          zh:'老福升维智慧 · 视频号单平台主页', zhMetric:'730,577 关注者', zhSub:'单视频号 73W+ · 叠加视频号/抖音/快手/B站全网粉丝 120W+ · 单月变现 50W+',
+          en:'Laofu WeChat Channels Profile', enMetric:'730,577 Followers', enSub:'730K on Channels · 1.2M+ across Channels/Douyin/Kuaishou/Bilibili · ¥500K+/mo GMV',
+          profileKpisZh:[['730,577','视频号单平台粉丝'],['120W+','全平台累计粉丝']],
+          profileKpisEn:[['730,577','Channels Fans'],['1.2M+','All-Platform Fans']],
+          modal:{
+            zh:{
+              tag:'传统文化 IP 全平台粉丝底座',
+              title:'老福升维智慧 · 全网 120W+ 粉丝（单视频号 73W）',
+              stats:[{t:'全网粉丝 120W+',hi:true},{t:'视频号 730,577',hi:true},{t:'单月变现 50W+'},{t:'单条千万级播放'}],
+              note:'通过“强社会热议切口 + 鲜明认知人设”双轮驱动，<b>单视频号沉淀 73 万粉丝，叠加视频号、抖音、快手、B 站全平台粉丝突破 120W+</b>，产出单条千万级大爆款及多条 10W+ 点赞视频，单平台单月最高自然流变现突破 <b>50W+</b>。'
+            },
+            en:{
+              tag:'Cross-Platform Follower Base & Monetization',
+              title:'Laofu · 1.2M+ Total Followers (730K on Channels)',
+              stats:[{t:'1.2M+ Total Fans',hi:true},{t:'730K Channels',hi:true},{t:'¥500K+/mo GMV'},{t:'10M+ Viral Hit'}],
+              note:'Built <b>730,577 followers on WeChat Channels and 1.2M+ total followers across WeChat Channels, Douyin, Kuaishou & Bilibili</b>, delivering a 10M+ mega-hit and <b>¥500K+ peak monthly single-platform sales</b>.'
+            }
+          }
+        }
+      ],
+      zh:{
+        eyebrow:'PROJECT 02 / 04 · 传统文化千万爆款',
+        title:'老福 · 百万粉丝与千万播放破圈',
+        sub:'主攻公域流量破圈并兼顾课程转化，用强社会共鸣切口打造单条千万级播放爆款及多条 10W+ 点赞视频，叠加视频号、抖音、快手、B 站全网粉丝突破 120W+，单平台单月最高变现 50W+。',
+        metric:'120W+ 粉丝 · 单条千万播放',
+        mlbl:'视频号/抖音/快手/B站全网 120W+（单视频号 73W） · 单月变现 50W+',
+        listTitle:'02 老福 · 传统文化千万爆款', listVal:'120W+粉 · 千万播',
+        detLTitle:'老福 · 传统文化千万爆款',
+        kpis:['全网粉丝 120W+','单条千万级播放','单月变现 50W+','37.1W 单条转发'],
+        sections:[
+          {h:'01 项目背景与定位', p:'传统文化与认知类赛道竞争激烈，目标是通过高辨识度人设与社会热议议题快速起量，在公域拿到千万级大流量，同时承接课程转化变现。'},
+          {h:'02 爆款选题与剪辑节奏', p:'重点筛选具备强情绪共鸣与争议讨论度的观点切片（如《揭露真实留学生圈子》《勿忘国耻》），强化前 3 秒金句字幕视觉与紧凑剪辑节奏，提升完播率与转发裂变。'},
+          {h:'03 落地成果与复盘', p:'叠加视频号、抖音、快手、B 站全网累计粉丝突破 120W+（其中单视频号 73W+），产出千万级播放超级爆款及抖音 35.7W / 快手 10W+ 点赞爆款，实现单平台单月最高自然流变现 50W+。'}
+        ]
+      },
+      en:{
+        eyebrow:'PROJECT 02 / 04 · CULTURE TRACK 10M+ VIRAL',
+        title:'Laofu · 1.2M+ Followers & 10M+ Viral Reach',
+        sub:'Scaled a traditional culture & commentary IP past 1.2M+ followers across WeChat Channels, Douyin, Kuaishou & Bilibili with 10M+ single-clip organic reach and ¥500K+ monthly sales.',
+        metric:'1.2M+ Fans · 10M+ Viral',
+        mlbl:'1.2M+ across Channels/Douyin/Kuaishou/Bilibili (730K Channels) · ¥500K+/mo',
+        listTitle:'02 Laofu · 1.2M+ Fans & 10M+ Viral', listVal:'1.2M+ · 10M+',
+        detLTitle:'Laofu · Culture Track 10M+ Viral',
+        kpis:['1.2M+ Total Fans','10M+ Viral Clip','¥500K+/mo GMV','371K Shares'],
+        sections:[
+          {h:'01 Context & Positioning', p:'Positioned a commentary & traditional culture creator to win mass organic reach while smoothly guiding viewers into paid knowledge offerings.'},
+          {h:'02 Viral Hooks & Editing', p:'Prioritized high-debate, high-empathy topics with bold opening subtitle hooks and tight rhythmic cuts to maximize completion and share velocity.'},
+          {h:'03 Results & Takeaways', p:'Scaled past 1.2M+ followers across WeChat Channels, Douyin, Kuaishou & Bilibili (730K+ on Channels alone), shipped 10M+ viral hits & 357K/100K+ like clips, and hit ¥500K+ peak monthly revenue.'}
+        ]
+      }
+    },
+    {
+      mosaic:[
+        {cls:'tm-blue',   chZh:'王', chEn:'WANG'},
+        {cls:'tm-yellow', chZh:'旭', chEn:'XU'},
+        {cls:'tm-blue',   chZh:'峰', chEn:'FENG'},
+        {img:'cube_wxf_breakfast'},
+        {cls:'tm-sky',    kZh:'AI', sZh:'数字人带货', kEn:'AI', sEn:'AVATAR'},
+        {img:'cube_wxf_sugar'},
+        {cls:'tm-yellow', kZh:'', sZh:''},
+        {img:'wxf_cov_senior', sq:true},
+        {cls:'tm-navy',   kZh:'75.4W', sZh:'高转发', kEn:'754K', sEn:'SHARES'}
+      ],
+      gallery:[
+        {
+          type:'video', sqCover:true, key:'wxf_cov_breakfast', videoSrc:'./media/wang_breakfast.mp4', dur:'03:00',
+          badgeZh:'▶ AI 数字人带货', badgeEn:'▶ AI Avatar Sales', badgeColor:'y',
+          zh:'AI 数字人早餐带货', zhSub:'自主撰稿 · 单条成交 ¥5.8W / 1,438 单',
+          en:'AI Avatar Breakfast Sales', enSub:'Self-scripted · ¥58K GMV / 1,438 orders',
+          companionImg:'wxf_gmv58',
+          companionZh:'AI 数字人单条带货后台（¥58,147.8 · 1,438 单）', companionEn:'AI Avatar Commerce Backend (¥58,147.8)',
+          modal:{
+            zh:{
+              tag:'自主撰稿 · AI 数字人带货实战',
+              title:'《别再白粥配油条了 早餐搭配记住这5点》',
+              stats:[{t:'AI 数字人带货',hi:true},{t:'自主撰稿产出',hi:true},{t:'单条成交 ¥58,147.8',hi:true},{t:'1,438 单'},{t:'完播率 15.05%'}],
+              note:'针对专家真人拍摄档期受限的痛点，<b>由我独立拆解爆款结构并自主撰稿，完整落地 AI 数字人带货成片</b>。以实用营养干货自然切入无蔗糖小麦胚芽麦片，纯自然流跑出 <b>1,438 单、¥58,147.8</b> 真实成交与 <b>15.05%</b> 完播率，跑通了可复制的 AI 数字人变现闭环。'
+            },
+            en:{
+              tag:'Self-Scripted AI Digital-Human Sales',
+              title:'"Stop Eating Plain Porridge & Fried Dough: 5 Breakfast Rules"',
+              stats:[{t:'AI Digital Human',hi:true},{t:'Self-Scripted',hi:true},{t:'¥58,147.8 GMV',hi:true},{t:'1,438 Orders'},{t:'15.05% Completion'}],
+              note:'To solve expert filming bottlenecks, I <b>independently wrote the script and produced this AI digital-human commerce video</b> — converting <b>1,438 organic orders (¥58,147.8)</b> with a 15.05% completion rate.'
+            }
+          }
+        },
+        {
+          type:'video', sqCover:true, key:'wxf_cov_sugar', videoSrc:'./media/wang_sugar.mp4', dur:'02:03',
+          badgeZh:'▶ 75.4W 转发', badgeEn:'▶ 754K Shares', badgeColor:'sky',
+          zh:'饮料含糖实验 · 662.3W', zhSub:'75.4W 转发 · 单条涨粉 10W+',
+          en:'Drink Sugar Test · 6.62M', enSub:'754K shares · +100K fans',
+          companionImg:'wxf_662w',
+          companionZh:'单条 662.3W 播放 / 75.4W 转发数据', companionEn:'6.62M Views / 754K Shares Data',
+          modal:{
+            zh:{
+              tag:'超强利他分享裂变爆款',
+              title:'《一条视频告诉你 你喝的饮料有多少糖》',
+              stats:[{t:'75.4W 转发',hi:true},{t:'单条涨粉 10W+',hi:true},{t:'662.3W 播放'},{t:'12.2W 推荐'},{t:'10.8W 点赞'}],
+              note:'用直观震撼的含糖量对比实验切中“转发给家人避坑”的利他分享心理，创下单条 <b>75.4 万转发（转发播放比超 11%）</b>、<b>单条涨粉 10W+</b> 的现象级裂变战绩。'
+            },
+            en:{
+              tag:'Ultra-High Share Virality Video',
+              title:'"Nutritionist Lab Test: Hidden Sugar in Popular Drinks"',
+              stats:[{t:'754K Shares',hi:true},{t:'+100K Fans/Clip',hi:true},{t:'6.62M Views'},{t:'122K Recs'},{t:'108K Likes'}],
+              note:'Visual sugar-comparison proof triggered an <b>11%+ share-to-view ratio (754K shares)</b> and <b>100K+ new followers</b> from a single clip.'
+            }
+          }
+        },
+        {
+          type:'video', sqCover:true, key:'wxf_cov_senior', videoSrc:'./media/wang_senior.mp4', dur:'03:35',
+          badgeZh:'▶ 24.5W 转发', badgeEn:'▶ 245K Shares', badgeColor:'sky',
+          zh:'老人长寿科普 · 158.1W', zhSub:'24.5W 转发 · 15.5% 转发率',
+          en:'Senior Longevity · 1.58M', enSub:'245K shares · 15.5% share rate',
+          companionImg:'wxf_158w',
+          companionZh:'单条 158.1W 播放 / 24.5W 转发数据', companionEn:'1.58M Views / 245K Shares Data',
+          modal:{
+            zh:{
+              tag:'高转发健康刚需复刻',
+              title:'《家里有老人的注意了！长寿的关键就是它！》',
+              stats:[{t:'24.5W 转发',hi:true},{t:'15.5% 转发率',hi:true},{t:'158.1W 播放'},{t:'3.3W 点赞'},{t:'2.9W 推荐'}],
+              note:'精准瞄准子女转发给父母的“家庭健康提醒”场景，达成高达 <b>15.5% 的转发率（24.5 万转发 / 158.1 万播放）</b>，证明营养健康赛道的利他分享模型可稳定复刻。'
+            },
+            en:{
+              tag:'Repeatable Family-Share Video',
+              title:'"Senior Health Alert for Families Over 60"',
+              stats:[{t:'245K Shares',hi:true},{t:'15.5% Share Rate',hi:true},{t:'1.58M Views'},{t:'33K Likes'},{t:'29K Recs'}],
+              note:'Engineered specifically for family group chats, this clip hit a <b>15.5% share rate (245K shares on 1.58M views)</b>, proving repeatable virality.'
+            }
+          }
+        }
+      ],
+      zh:{
+        eyebrow:'PROJECT 03 / 04 · 高转发裂变 × AI 数字人带货',
+        title:'王旭峰 · 高转发裂变与 AI 数字人带货',
+        sub:'抓准营养健康赛道的利他分享心理，打造 75.4 万转发、单条涨粉 10W+ 裂变爆款；同时自主撰稿落地 AI 数字人带货，突破专家真人档期限制并跑通自然流变现。',
+        metric:'高转发裂变 · AI 数字人带货',
+        mlbl:'单条 75.4W 转发 · 单条涨粉 10W+ · 自主撰稿 AI 带货',
+        listTitle:'03 王旭峰 · 高转发 & AI 数字人带货', listVal:'75.4W 转 · AI带货',
+        detLTitle:'王旭峰 · 高转发裂变 × AI 数字人带货',
+        kpis:['75.4W 单条转发','单条涨粉 10W+','AI 数字人带货','自主撰稿转化'],
+        sections:[
+          {h:'01 利他分享裂变打法', p:'精准切中“转发给家人避坑”的社交心理，通过直观的含糖量对比实验与家庭长寿提醒，接连跑出 75.4W 转发、24.5W 转发（15.5% 转发率）等现象级裂变爆款。'},
+          {h:'02 自主撰稿 × AI 数字人带货', p:'针对专家真人档期紧张、产能受限的痛点，独立借助 AI 拆解爆款结构并自主撰写带货脚本，跑通 AI 数字人出镜带货流程，实现单条纯自然流真实下单转化。'},
+          {h:'03 落地成果与复用价值', p:'不仅跑出单条涨粉 10W+ 的爆发级公域涨粉案例，更验证了「真人爆款科普引流 + AI 数字人降本增效带货」的组合打法，为团队沉淀可复制的 AI 内容生产工作流。'}
+        ]
+      },
+      en:{
+        eyebrow:'PROJECT 03 / 04 · VIRAL SHARES × AI AVATAR COMMERCE',
+        title:'Wang Xufeng · High-Share Virality & AI Sales',
+        sub:'Engineered 754K-share viral health hits (+100K followers/clip), while self-scripting and shipping AI digital-human commerce videos that convert organically.',
+        metric:'754K Shares · AI Avatar Sales',
+        mlbl:'+100K fans/clip · Self-scripted AI digital-human commerce',
+        listTitle:'03 Wang Xufeng · Viral & AI Sales', listVal:'754K Sh · AI',
+        detLTitle:'Wang Xufeng · Viral Shares × AI Avatar Commerce',
+        kpis:['754K Shares','+100K Fans/Clip','AI Avatar Sales','Self-Scripted'],
+        sections:[
+          {h:'01 Altruistic Share Virality', p:'Tapped into family-group sharing motivation with visual sugar tests and senior health tips — delivering 754K and 245K shares (15.5% share rate).'},
+          {h:'02 Self-Scripted AI Digital-Human Sales', p:'Overcame expert filming constraints by authoring conversion scripts in-house and producing AI digital-human commerce clips that convert organically.'},
+          {h:'03 Results & Workflow Value', p:'Delivered 100K+ single-clip follower surges alongside a repeatable AI-assisted commerce pipeline that scales output without extra studio shoots.'}
+        ]
+      }
+    },
+    {
+      mosaic:[
+        {cls:'tm-yellow', chZh:'原', chEn:'FILM'},
+        {cls:'tm-blue',   chZh:'创', chEn:'LAB'},
+        {cls:'tm-sky',    chZh:'集', chEn:'04'},
+        {img:'cube_film_cast'},
+        {cls:'tm-navy',   kZh:'平遥', sZh:'汇创一等奖', kEn:'PYIFF', sEn:'1ST PRIZE'},
+        {img:'cube_waka_viral'},
+        {cls:'tm-blue',   kZh:'', sZh:''},
+        {img:'cube_film_pink'},
+        {cls:'tm-yellow', kZh:'Sigma', sZh:'全国第二', kEn:'SIGMA', sEn:'#2 AWARD'}
+      ],
+      bento3:true,
+      gallery:[
+        {
+          type:'video', key:'film_poster_cast', videoSrc:'./media/mad_mama_band_trailer.mp4', dur:'02:36',
+          badgeZh:'▶ 02:36', badgeEn:'▶ 02:36', badgeColor:'y',
+          zh:'《绝望主妇计划》', zhSub:'编剧 & 选角 · 平遥 / 汇创一等奖 / 上戏最佳短片',
+          en:'Mad Mama Band', enSub:'Screenwriter & Casting · PYIFF & 1st Prize',
+          companionImg:'film_pink_and_award',
+          companionZh:'手绘粉海报 + 第八届上海市「汇创青春」一等奖证书', companionEn:'Indie Pink Poster + Shanghai Huichuang 1st Prize',
+          modal:{
+            zh:{
+              tag:'家庭音乐喜剧短片',
+              title:'《绝望主妇计划》（Mad Mama Band）',
+              stats:[{t:'平遥电影展「平遥一角」',hi:true},{t:'上海市汇创青春一等奖',hi:true},{t:'上戏毕业最佳短片 & 最佳剧作'},{t:'编剧 / 演员副导演'}],
+              note:'担任家庭音乐喜剧短片《绝望主妇计划》<b>编剧与演员副导演</b>，深度负责 30 分钟剧本撰写、面试选拔 45 位演员定角及现场表演指导。成片斩获 <b>2023 年上海市「汇创青春」一等奖</b>、<b>上戏电影学院毕业最佳短片与最佳剧作</b>，并入选<b>平遥国际电影展「平遥一角」</b>。<br>（注：因 30 余分钟完整原片文件较大，此处展示为预告片。）'
+            },
+            en:{
+              tag:'Family Musical Comedy Short Film',
+              title:'"Mad Mama Band" (Desperate Housewives Project)',
+              stats:[{t:'Pingyao Film Fest Selection',hi:true},{t:'Shanghai 1st Prize',hi:true},{t:'STA Best Short & Best Script'},{t:'Screenwriter & Casting'}],
+              note:'Served as <b>Co-Screenwriter & Casting Assistant Director</b> — writing the 30-minute script, auditioning 45 actors, and coaching performances. Winner of <b>Shanghai Huichuang Youth 1st Prize</b>, <b>STA Best Graduation Short & Best Script</b>, and Official Selection at <b>Pingyao Int’l Film Festival</b>.<br>(Note: As the 30+ min full film file is large, the trailer is presented here.)'
+            }
+          }
+        },
+        {
+          type:'dual2', key:'waka_viral', modalKey1:'waka_profile', modalKey2:'waka_posts',
+          badgeZh:'6,189 粉 · 17W+ 成交', badgeEn:'6.2K Fans · ¥170K+', badgeColor:'y',
+          zh:'个人拆卡账号「哇咔拆卡」', zhSub:'3 个月 0→6,189 粉 · 爆款笔记 8.3W+ 浏览',
+          en:'"Waka Cards" Solo RedNote', enSub:'0→6,189 fans in 3 mo · 83K+ viral post',
+          dualLabelsZh:['小红书主页','6,189 粉丝 · 8,575 赞藏','爆款笔记','8.3W+ 浏览'],
+          dualLabelsEn:['RedNote Profile','6,189 Fans · 8,575 Likes','Viral Posts','83K+ Views'],
+          modal:{
+            zh:{
+              tag:'个人 0→1 自媒体起号与直播变现',
+              title:'「哇咔拆卡」小红书个人账号 · 3 个月涨粉 6,189 & 销售额 17W+',
+              stats:[{t:'总销售额 17W+',hi:true},{t:'3 个月 6,189 粉丝',hi:true},{t:'爆款笔记 8.3W+ 浏览',hi:true},{t:'8,575 赞藏'},{t:'笔记+直播+社群全链路'}],
+              note:'一人独立操盘小红书潮玩拆卡账号<b>「哇咔拆卡」</b>（涵盖笔记策划、店铺运营、直播间带货与粉丝社群维护）：起号期用「热门手势舞 + 拆卡人设」精准打标签跑出 <b>8.3W+ 浏览</b>爆款笔记，并结合新品测评、直播间福利排单与社群抽奖，<b>3 个月实现 0→6,189 粉、总销售额突破 17W+</b>。'
+            },
+            en:{
+              tag:'Solo 0-to-1 Creator Shop & Livestream Sales',
+              title:'"Waka Cards" RedNote · 6,189 Fans & ¥170K+ Sales in 3 Months',
+              stats:[{t:'¥170K+ Total GMV',hi:true},{t:'6,189 Fans in 3 Mo',hi:true},{t:'83K+ Viral Post',hi:true},{t:'8,575 Likes & Saves'},{t:'Content + Live + Community'}],
+              note:'Independently built and operated RedNote collectible-card shop <b>"Waka Cards"</b> end-to-end (short videos, store ops, live commerce & fan community) — hitting <b>83K+ views</b> on a breakout post and generating <b>¥170K+ in total sales</b> within 3 months.'
+            }
+          }
+        },
+        {
+          type:'img', wideSplit:true, containThumb:true, key:'variety_framework',
+          badgeZh:'腾讯 Sigma 全国第二', badgeEn:'Tencent Sigma #2', badgeColor:'sky',
+          zh:'《爸妈罗曼史》单亲恋综策划案', zhMetric:'全国第二 · 3W+ 字剧本', zhSub:'25 页完整提案 PPT · 反转「儿女观察父母约会」新玩法 · 点开看场景与台本细节',
+          en:'"Parents’ Romance" Variety Show Pitch', enMetric:'#2 Nationwide · 30K+ Script', enSub:'25-slide pitch deck · Reversed dating-show format · Click for full slides & script',
+          companionImg:'variety_deck',
+          companionZh:'约会场景策划 + 演播室平面图 & 分集台本细节', companionEn:'Dating Scenes + Studio Floorplan & Episode Script',
+          modal:{
+            zh:{
+              tag:'原创综艺节目模式研发 · 全国第二',
+              title:'《爸妈罗曼史》单亲中老年恋综策划案（腾讯视频 Sigma 计划全国第二）',
+              stats:[{t:'腾讯 Sigma 全国第二',hi:true},{t:'3W+ 字分集剧本',hi:true},{t:'25 页完整提案 PPT'},{t:'深度访谈 6 位单亲受访者'}],
+              note:'敏锐捕捉恋综赛道新切口，聚焦单亲群体并在策划前深度采访 6 位单亲人士，将传统「父母在观察室点评儿女相亲」<b>反转为「儿女在观察室看父母约会」</b>，探讨父母身份、世俗标准与爱情定义；独立输出 <b>25 页提案 PPT</b>（节目框架、嘉宾画像、约会场景与演播室布局）及 <b>3W+ 字详细分集剧本</b>，斩获<b>腾讯视频 Sigma 计划全国第二</b>。'
+            },
+            en:{
+              tag:'Original Variety Format · #2 Nationwide',
+              title:'"Parents’ Romance" Dating Show Pitch (Tencent Video Sigma #2)',
+              stats:[{t:'Tencent Sigma #2',hi:true},{t:'30K+ Word Script',hi:true},{t:'25-Slide Pitch Deck'},{t:'6 In-Depth Interviews'}],
+              note:'Flipped the classic dating-show trope by putting adult children in the observation room watching their single parents date. Backed by 6 qualitative interviews, a <b>25-slide pitch deck</b>, and a <b>30,000+ word episode script</b> — winning <b>#2 Nationwide in Tencent Video’s Sigma Program</b>.'
+            }
+          }
+        }
+      ],
+      zh:{
+        eyebrow:'PROJECT 04 / 04 · 原创短片 × 个人变现 × 综艺策划',
+        title:'平遥入围短片 · 个人 17W+ 自媒体 · 腾讯 Sigma 亚军',
+        sub:'包含 30 分钟原创短片《绝望主妇计划》（入围平遥 / 汇创青春一等奖）、独立起号 3 个月涨粉 6,189 并成交 17W+ 的「哇咔拆卡」小红书账号，以及获腾讯 Sigma 全国第二的恋综《爸妈罗曼史》。',
+        metric:'平遥入围 · 个人成交 17W+ · Sigma 全国第二',
+        mlbl:'原创短片展示 · 独立自媒体变现 · 3W+ 字原创综艺剧本',
+        listTitle:'04 原创影视与自媒体 · 短片 / 自媒体 / 综艺', listVal:'平遥 · 17W+',
+        detLTitle:'原创作品集 · 原创短片 × 个人变现 × 综艺策划',
+        kpis:['平遥 / 汇创一等奖','个人账号 17W+ 成交','腾讯 Sigma 全国第二','上戏毕业最佳短片'],
+        sections:[
+          {h:'01 电影短片创作（《绝望主妇计划》）', p:'担任家庭音乐喜剧短片编剧与演员副导演，面试 45 名演员定角，荣获 2023 年上海市「汇创青春」一等奖、上戏毕业最佳短片 & 最佳剧作，并入选平遥国际电影展「平遥一角」。'},
+          {h:'02 个人自媒体实战（哇咔拆卡 0→6,189 粉 / 17W+ 成交）', p:'一人独立负责小红书账号笔记、店铺直播与粉丝社群全链路运营，跑出 8.3W+ 浏览爆款笔记，3 个月做到 6,189 粉丝、总销售额突破 17W+。'},
+          {h:'03 原创综艺研发（《爸妈罗曼史》腾讯 Sigma 全国第二）', p:'采访 6 位单亲受访者，反转设计「儿女观察父母约会」新模式，独立输出 25 页完整策划案与 3W+ 字分集台本，获腾讯视频 Sigma 计划全国第二。'}
+        ]
+      },
+      en:{
+        eyebrow:'PROJECT 04 / 04 · ORIGINAL FILM × SELF-MEDIA × VARIETY PITCH',
+        title:'Pingyao Short · ¥170K+ Self-Media · Tencent Sigma #2',
+        sub:'Featuring original 30-min short film "Mad Mama Band" (Pingyao Selection & 1st Prize), solo RedNote shop "Waka Cards" (6,189 fans & ¥170K+ GMV in 3 months), and Tencent Sigma #2 variety pitch "Parents’ Romance".',
+        metric:'PYIFF · ¥170K+ Solo GMV · Sigma #2',
+        mlbl:'Original short film · Solo 0-to-6K monetization · 30K-word variety script',
+        listTitle:'04 Film, Self-Media & Variety', listVal:'PYIFF · ¥170K+',
+        detLTitle:'Originals · Film × Solo Shop × Variety Pitch',
+        kpis:['PYIFF & 1st Prize','Solo Shop ¥170K+','Tencent Sigma #2','STA Best Short'],
+        sections:[
+          {h:'01 Narrative Short Film ("Mad Mama Band")', p:'Co-screenwriter & casting director (45 auditions) — winner of Shanghai Huichuang Youth 1st Prize, STA Best Short & Best Script, and Pingyao Int’l Film Festival Official Selection.'},
+          {h:'02 Solo Self-Media ("Waka Cards" · ¥170K+ GMV)', p:'Independently ran notes, live commerce & community ops on RedNote — hitting an 83K+ view viral post, 6,189 followers, and ¥170K+ total sales in 3 months.'},
+          {h:'03 Variety Format Creation ("Parents’ Romance" · Sigma #2)', p:'Interviewed 6 single parents to flip the dating-show format, shipping a 25-slide pitch deck and 30,000+ word script to win #2 Nationwide in Tencent Video’s Sigma Program.'}
+        ]
+      }
+    }
+  ];
+
+  const BAR_INFO = {
+    zh: [
+      '老福《揭露真实留学生圈子》单条纯自然流 1190.4 万播放、37.1 万转发，验证公域强情绪切口与剪辑节奏。',
+      '沈奕斐《即使遭受误解非议》借社会热点 24 小时快速操盘，斩获 837.3 万播放、13 万赞并登上热搜。',
+      '沈奕斐家庭教育课程纯自然流 0 投流打法，跑通公域信任与带货钩子，达成单月最高变现 230 万+、单条 16 万+。',
+      '王旭峰营养科普精准切中健康分享诱因，创下单条 75.4 万转发、单条涨粉 10 万+，并落地 AI 数字人探索。'
+    ],
+    en: [
+      'Laofu’s breakout clip reached 11.9M organic views and 371K shares with zero ad spend, proving sharp topic framing & pacing.',
+      'Prof. Shen’s rapid 24h trending response hit 8.37M views, 130K likes, and ranked on national hot-search charts.',
+      'Built a repeatable zero-ad conversion funnel for Prof. Shen’s courses: ¥2.3M+ peak monthly GMV and ¥160K+ from a single clip.',
+      'Wang Xufeng’s nutrition experiment triggered 754K shares and 100K+ new followers from one video, expanded with AI avatar production.'
+    ]
+  };
+
+  const STEPS = [
+    {
+      code:'STEP 01',
+      zh:{date:'2019.09 – 2023.06 · 上海', org:'上海戏剧学院 · 广播电视编导 本科', title:'编导功底 · 兼顾短片、纪录片与综艺创作',
+          p1:'GPA 3.94/5.0（均分 89.4，专业第 2），两获校级综合奖学金，系统修习导演视听语言、电视节目策划与传播学，参与制作 10+ 部剧情短片与纪录片。',
+          p2:'原创 30 分钟短片《绝望主妇计划》入围平遥国际电影展「平遥一角」并获汇创青春一等奖；独立策划单亲恋综《爸妈罗曼史》获腾讯视频 Sigma 计划二等奖。'},
+      en:{date:'2019.09 – 2023.06 · Shanghai', org:'Shanghai Theatre Academy (STA) · BA Radio & TV Directing', title:'Directing Craft · Shorts, Docs & Variety Formats',
+          p1:'GPA 3.94/5.0 (89.4 avg, #2 in major), 2× University Scholarship; produced 10+ narrative short films & documentaries across directing, screenwriting & editing.',
+          p2:'Original short "Desperate Housewives Project" earned Official Selection at Pingyao Int’l Film Festival; variety pitch "Parents’ Romance" won Tencent Video Sigma 2nd Prize.'}
+    },
+    {
+      code:'STEP 02',
+      zh:{date:'2022.06 – 2022.09 · 深圳', org:'TCL 雷鸟 · 海外运营实习生', title:'英文实战 · 欧美平台点击率 +50%',
+          p1:'在全英文环境下运营海外视频平台 TCL Channel（美/澳/英/加/意/法等多国），负责首屏媒资编排与弹窗文案。',
+          p2:'对比评估 1500+ 部海外竞品影片质量，沉淀 2000 字+ 运营体系手册，推动平台点击率提升 50%。'},
+      en:{date:'2022.06 – 2022.09 · Shenzhen', org:'TCL FFalcon · Overseas Content Ops Intern', title:'Global English Ops · +50% Platform CTR Lift',
+          p1:'Operated TCL Channel across US, UK, AU, CA, IT & FR in an English-first workflow — curating homepages, specials, and pop-up copy.',
+          p2:'Audited 1,500+ international film titles, authored a 2,000+ word ops playbook, and boosted homepage CTR by 50%.'}
+    },
+    {
+      code:'STEP 03',
+      zh:{date:'2022.11 – 2023.01 · 北京', org:'快手 – 快影 · 产品创意实习生', title:'打造 5000 万使用量 AI 爆款模板',
+          p1:'围绕节日与社会热点策划特效、贴纸与视频模板创意并联动设计落地，参与打造的 AI 系列模板平台总使用量达 5000 万。',
+          p2:'搭建维护头部创作者社群，持续拆解多平台爆款趋势反哺选题库。'},
+      en:{date:'2022.11 – 2023.01 · Beijing', org:'Kuaishou (KwaiCut) · Product Creative Intern', title:'50M+ Uses on Viral AI Video Templates',
+          p1:'Ideated festival & trending effects, stickers, and video templates with designers — shipping AI template series with 50M+ platform uses.',
+          p2:'Built and managed top-creator communities while reverse-engineering cross-platform trends to feed the topic pipeline.'}
+    },
+    {
+      code:'STEP 04',
+      zh:{date:'2023.09 – 2024.10 · 香港', org:'香港城市大学（CityU）· 创意媒体硕士', title:'全英文创意媒体研究 × 个人自媒体实战',
+          p1:'全英文授课攻读创意媒体硕士，修习新媒体理论与实践、媒体与文化研究、新媒体美学与技术，并完成多次全英文学术汇报。',
+          p2:'同期一人独立孵化并运营小红书潮玩拆卡账号「哇咔拆卡」（笔记、店铺直播与社群全链路），3 个月做到 6,189 粉、总销售额突破 17W+。'},
+      en:{date:'2023.09 – 2024.10 · Hong Kong', org:'City University of Hong Kong (CityU) · MA Creative Media', title:'English Creative Media × Solo Self-Media',
+          p1:'Completed English-taught Master’s in Creative Media covering New Media Practice, Cultural Studies & Aesthetics with full-English academic presentations.',
+          p2:'Independently built and ran RedNote card-break shop "Waka Cards" (content, live sales & community), reaching 6,189 followers & ¥170K+ sales in 3 months.'}
+    },
+    {
+      code:'STEP 05',
+      zh:{date:'2024.10 – 至今 · 深圳', org:'深圳市看见文化科技有限公司 · 短视频运营专员', title:'0-1 专家 IP 孵化与 230W+ 自然流变现',
+          p1:'主操盘沈奕斐、老福、王旭峰多垂类专家 IP，全网累计粉丝 200W+、打造千万级播放与热搜破圈案例，并自主撰稿落地 AI 数字人带货。',
+          p2:'坚持纯自然流 0 投流打法，打磨黄金开头与课程带货结构，实现单月最高变现 230W+、单条转化 16W+。'},
+      en:{date:'2024.10 – Present · Shenzhen', org:'Shenzhen Kanjian Culture Tech · Short-Video Operations', title:'0-to-1 Expert IP Incubation & ¥2.3M+ Organic GMV',
+          p1:'Lead growth & monetization across multi-vertical expert IPs (Prof. Shen, Laofu, Wang Xufeng), scaling 2M+ followers, 10M+ hits & AI digital-human sales.',
+          p2:'Built a pure zero-ad organic funnel from viral hooks to course sales — achieving ¥2.3M+ peak monthly GMV and ¥160K+ per video.'}
+    }
+  ];
+
+  /* ---------- Interactive State ---------- */
+  let currentFace = 0;
+  let currentProject = 0;
+  let projectDetailOpen = false;
+  let activeBar = -1;
+  let activeStep = 0;
+  let hotHighlight = 0;
+  // Walker aerial fly-in + live stair tracking state
+  let walkerEnterStart = 0;
+  let walkerLanded = true;
+  let walkerPos = [0, 0];
+  let walkerInit = false;
+  // Staggered face-transition wave timer (makes 01->02 tiles peel & fly individually!)
+  let faceTransStart = 0;
+  let lightboxOpen = false;
+
+  // User drag camera rotation for the Rubik's Cube (Face 0, 1, 5)
+  let camYaw = -0.58;
+  let camPitch = -0.38;
+  let targetYaw = -0.58;
+  let targetPitch = -0.38;
+  let dragging = false, lastX = 0, lastY = 0;
+  let idleTime = 0;
+
+  function applyLanguage(newLang){
+    lang = newLang === 'en' ? 'en' : 'zh';
+    const d = I18N[lang];
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+
+    // Top bar
+    document.getElementById('tb-role').textContent = d.tbRole;
+    document.getElementById('tb-status-txt').textContent = d.status;
+    document.getElementById('btn-lang').textContent = d.langBtn;
+    document.getElementById('btn-sound').textContent = soundOn ? d.sfxOn : d.sfxOff;
+    document.getElementById('btn-dir').textContent = d.dirBtn;
+    pillFace.textContent = FACES[currentFace].code;
+    pillName.textContent = FACES[currentFace][lang];
+
+    // Cover
+    document.getElementById('f1-name').textContent = d.f1Name;
+    document.getElementById('f1-roles').innerHTML = d.f1Roles;
+    document.getElementById('f1-edu').textContent = d.f1Edu;
+    document.getElementById('f1-perf').innerHTML = d.f1Perf;
+    document.getElementById('btn-next0').textContent = d.f1Enter;
+    document.getElementById('f1-leg-h').textContent = d.f1LegH;
+    document.querySelectorAll('[data-leg]').forEach(el => {
+      el.textContent = d.f1Leg[Number(el.dataset.leg)];
+    });
+    document.getElementById('btn-twist').textContent = d.btnTwist;
+    document.getElementById('btn-scramble').textContent = d.btnScramble;
+    document.getElementById('btn-solve').textContent = d.btnSolve;
+    document.getElementById('btn-assemble').textContent = d.btnAssemble;
+    document.getElementById('f1-playhint').textContent = d.f1PlayHint;
+
+    // 01 About
+    document.getElementById('f2-name').textContent = d.f2Name;
+    document.getElementById('f2-sub').textContent = d.f2Sub;
+    document.getElementById('f2-edu').innerHTML = d.f2Edu.map(e =>
+      `<div class="f2-edu-card ${e.alt?'alt':''}"><b>${e.sch}</b><span>${e.deg}</span><small>${e.courses}</small></div>`
+    ).join('');
+    document.getElementById('f2-bio').innerHTML = d.f2Bio;
+    document.getElementById('f2-stats').innerHTML = d.f2Stats.map(st =>
+      `<div class="f2-st ${st.dark?'dark':''}"><b>${st.v}</b><span>${st.s}</span></div>`
+    ).join('');
+    document.getElementById('f2-tags').innerHTML = d.f2Tags.map(tg =>
+      `<i class="${tg.c}">${tg.t}</i>`
+    ).join('');
+
+    // 02 Case Wall + Deep-Dive Detail
+    document.getElementById('f3-hint').textContent = d.f3Hint;
+    document.getElementById('btn-open-detail').textContent = d.f3OpenBtn;
+    document.getElementById('f3-mosaic-badge').textContent = d.f3MosaicBadge;
+    document.getElementById('f3-det-lhint').textContent = d.f3DetLHint;
+    document.getElementById('btn-close-detail').textContent = d.f3Back;
+    document.getElementById('lb-close').textContent = d.lbClose;
+    document.querySelectorAll('#p3-list .f3-item').forEach((el, i) => {
+      const p = PROJECTS[i][lang];
+      el.innerHTML = `<b>${p.listTitle}</b><span>${p.listVal}</span>`;
+    });
+    renderProjectText(currentProject);
+    renderProjectDetail(currentProject);
+
+    // 03 Metrics Chart
+    document.getElementById('f4-kicker').textContent = d.f4Kicker;
+    document.getElementById('f4-title').innerHTML = d.f4Title;
+    document.getElementById('f4-desc').textContent = activeBar >= 0 ? BAR_INFO[lang][activeBar] : d.f4DescDefault;
+    document.getElementById('f4-cards').innerHTML = d.f4Cards.map(c =>
+      `<div class="f4-c"><b>${c.v}</b><span>${c.s}</span></div>`
+    ).join('');
+    document.getElementById('btn-to-stairs').textContent = d.f4Btn;
+    document.querySelectorAll('#f4-bars-ui .f4-col-lbl').forEach((el, i) => {
+      el.innerHTML = `<b>${d.f4Bars[i].v}</b><span>${d.f4Bars[i].s}</span>`;
+    });
+
+    // 04 Career Stairs
+    document.querySelectorAll('#f5-nav .f5-sbtn').forEach((b, i) => {
+      b.textContent = d.f5Nav[i];
+    });
+    renderStepText(activeStep);
+
+    // 05 Core Skills & Contact
+    document.getElementById('f6-title').innerHTML = d.f6Title;
+    document.getElementById('f6-lang-tag').textContent = d.f6LangTag;
+    document.getElementById('f6-lang-score').textContent = d.f6LangScore;
+    document.getElementById('f6-lang-h').textContent = d.f6LangH;
+    document.getElementById('f6-lang-p').textContent = d.f6LangP;
+    document.getElementById('f6-ielts-badge').textContent = d.f6IeltsBadge;
+    document.getElementById('f6-ielts-title').textContent = d.f6IeltsTitle;
+    document.getElementById('f6-ielts-sub').textContent = d.f6IeltsSub;
+    document.querySelectorAll('#f6-skills .f6-sk').forEach((card, i) => {
+      const sk = d.f6Skills[i];
+      if (!sk) return;
+      card.querySelector('small').textContent = sk.k;
+      card.querySelector('b').textContent = sk.t;
+      card.querySelector('p').textContent = sk.p;
+    });
+    document.querySelectorAll('#f6-contact .f6-cp').forEach((b, i) => {
+      b.textContent = d.f6Contact[i];
+    });
+    const ch = document.querySelector('#f6-copy-hint span');
+    if (ch) ch.textContent = d.f6CopyHint;
+    const wel = document.querySelector('#f6-welcome span');
+    if (wel) wel.textContent = d.f6Welcome;
+
+    // Refresh the 9 mosaic tiles in the active language!
+    renderProjectMosaic(currentProject, false);
+
+    // Dock, Directory & Footer
+    document.querySelectorAll('#dock button').forEach((b, i) => { b.textContent = d.dock[i]; });
+    document.getElementById('dir-title').textContent = d.dirTitle;
+    document.getElementById('dir-close').textContent = d.dirClose;
+    document.querySelectorAll('#dir-grid .dir-card').forEach((c, i) => {
+      const dc = d.dirCards[i];
+      c.innerHTML = `<small>${dc.s}</small><strong>${dc.t}</strong><span>${dc.d}</span>`;
+    });
+    document.getElementById('below-tip').innerHTML = d.belowTip;
+    document.getElementById('below-ver').textContent = d.belowVer;
+
+    // Live-update all 3D Rubik's Cube sticker typography!
+    stickerBindings.forEach(b => { b.node.innerHTML = b[lang]; });
+  }
+
+  function setFace(f){
+    f = Math.max(0, Math.min(5, f));
+    if (f === currentFace && app.dataset.init) return;
+    app.dataset.init = '1';
+    currentFace = f;
+    clickSound(320 + f * 48, 0.055);
+
+    const meta = FACES[f];
+    closeMediaModal();
+    if (f !== 2 && projectDetailOpen) closeProjectDetail(true);
+    app.dataset.face = String(f);
+    app.dataset.theme = meta.theme;
+    pillFace.textContent = meta.code;
+    pillName.textContent = meta[lang];
+
+    // Toggle panels & dock
+    for (let i=0; i<6; i++) {
+      document.getElementById('panel-'+i).classList.toggle('active', i === f);
+    }
+    document.querySelectorAll('#dock button').forEach((b, i) => b.classList.toggle('on', i === f));
+
+    // Trigger staggered kinetic wave whenever changing scenes!
+    faceTransStart = performance.now();
+    // Toggle 3x3 graphic mosaic tiles on front 9 cubies (only FACE 02) + wave flip-in!
+    cubies.forEach(c => {
+      if (c.tileWrap) c.tileWrap.classList.toggle('active', f === 2);
+      if (f === 2 && c.oz === 1) {
+        c.flipExtra = Math.PI * 0.92;
+      }
+    });
+
+    // Shadow & Spiral staircase props
+    stairPole.classList.toggle('show', f === 4);
+    walker.classList.toggle('show', f === 4);
+
+    if (f === 0) {
+      shadow.style.transform = 'translate3d(53.5cqw, 44cqw, 0)'; shadow.style.opacity = '1';
+      targetYaw = -0.58; targetPitch = -0.38;
+    } else if (f === 1) {
+      shadow.style.transform = 'translate3d(26cqw, 45.6cqw, 0)'; shadow.style.opacity = '1';
+      targetYaw = -0.45; targetPitch = -0.32;
+    } else if (f === 2) {
+      shadow.style.transform = 'translate3d(73cqw, 47.5cqw, 0)'; shadow.style.opacity = '.65';
+    } else if (f === 3) {
+      shadow.style.transform = 'translate3d(71cqw, 49.4cqw, 0)'; shadow.style.opacity = '.8';
+    } else if (f === 4) {
+      shadow.style.transform = 'translate3d(28cqw, 48.8cqw, 0)'; shadow.style.opacity = '.85';
+      // Always start from Step 01 (上戏编导) and fly the walker in together with the stairs!
+      activeStep = 0;
+      renderStepText(0);
+      walkerEnterStart = performance.now();
+      walkerLanded = false;
+      walkerInit = false;
+    } else if (f === 5) {
+      shadow.style.transform = 'translate3d(76cqw, 46.2cqw, 0)'; shadow.style.opacity = '.7';
+    }
+    syncCubieClasses();
+  }
+
+  function renderProjectText(pIdx){
+    const p = PROJECTS[pIdx][lang];
+    document.getElementById('p3-eyebrow').textContent = p.eyebrow;
+    document.getElementById('p3-title').textContent = p.title;
+    document.getElementById('p3-sub').textContent = p.sub;
+    document.getElementById('p3-metric').textContent = p.metric;
+    document.getElementById('p3-mlbl').textContent = p.mlbl;
+    document.querySelectorAll('#p3-list .f3-item').forEach((el, i) => el.classList.toggle('on', i === pIdx));
+  }
+
+  let activeModalItem = null;
+
+  function renderProjectDetail(pIdx){
+    const proj = PROJECTS[pIdx];
+    const p = proj[lang];
+    document.getElementById('f3-det-ltitle').textContent = p.detLTitle;
+    document.getElementById('f3-det-title').textContent = p.title;
+    document.getElementById('f3-det-kpis').innerHTML = p.kpis.map(k => `<span>${k}</span>`).join('');
+    document.getElementById('f3-det-sections').innerHTML = p.sections.map(s =>
+      `<div class="f3-det-sec"><h4>${s.h}</h4><p>${s.p}</p></div>`
+    ).join('');
+    document.querySelectorAll('#f3-mini-tabs button').forEach((b, i) => b.classList.toggle('on', i === pIdx));
+
+    const gal = document.getElementById('f3-gallery');
+    gal.classList.toggle('count-5', proj.gallery.length === 5);
+    gal.classList.toggle('count-4', !proj.grid2x2 && proj.gallery.length === 4);
+    gal.classList.toggle('count-4-grid', !!proj.grid2x2);
+    gal.classList.toggle('count-3', !proj.bento3 && proj.gallery.length === 3);
+    gal.classList.toggle('count-3-bento', !!proj.bento3);
+    gal.innerHTML = proj.gallery.map((g, gi) => {
+      const cap = lang === 'en' ? g.en : g.zh;
+      const sub = lang === 'en' ? g.enSub : g.zhSub;
+      if (g.type === 'slot') {
+        return `<div class="f3-gcard slot"><div class="f3-slot-letter">${g.letter}</div><div class="f3-slot-label">${cap}</div><div class="f3-slot-sub">${sub}</div></div>`;
+      }
+      if (g.wideSplit) {
+        const bTxt = lang === 'en' ? g.badgeEn : g.badgeZh;
+        const mTxt = lang === 'en' ? g.enMetric : g.zhMetric;
+        const cta = g.type === 'video'
+          ? (lang === 'en' ? '▶ Play video & breakdown →' : '▶ 点开播放视频与拆解 →')
+          : (g.type === 'dual'
+              ? (lang === 'en' ? 'Open dual-platform proofs ↗' : '点开查看双平台主页图 ↗')
+              : (lang === 'en' ? 'Open full data & breakdown ↗' : '点开看完整数据与拆解 ↗'));
+        const mini2 = g.key2
+          ? `<div class="f3-ws-mini"><img src="${bank(g.key2)}" alt=""></div>`
+          : '';
+        const playBadge = g.type === 'video' ? `<span class="f3-play-dot">▶</span>` : '';
+        const thumbCls = g.containThumb ? 'contain-dark' : '';
+        return `
+          <div class="f3-gcard wide-split" data-gi="${gi}">
+            <div class="f3-ws-thumb ${thumbCls}">${playBadge}<img src="${bank(g.key)}" alt=""></div>
+            <div class="f3-ws-body">
+              <span class="f3-ws-tag ${g.badgeColor==='y'?'y':''}">${bTxt}</span>
+              <div class="f3-ws-title">${cap}</div>
+              <div class="f3-ws-metric">${mTxt}</div>
+              <div class="f3-ws-sub">${sub}</div>
+              ${mini2}
+              <div class="f3-ws-cta">${cta}</div>
+            </div>
+          </div>`;
+      }
+      if (g.type === 'video') {
+        const bTxt = lang === 'en' ? g.badgeEn : g.badgeZh;
+        const bCls = g.badgeColor === 'sky' ? 'sky' : '';
+        const sqCls = g.sqCover ? 'vid-sq' : '';
+        return `<div class="f3-gcard ${sqCls}" data-gi="${gi}"><span class="f3-strip-tag ${bCls}">${bTxt}</span><span class="f3-play-dot">▶</span><img src="${bank(g.key)}" alt=""><div class="f3-gcap">${cap}<small>${sub}</small></div></div>`;
+      }
+      const cls = g.strip ? 'strip' : (g.contain ? 'contain' : '');
+      const bTxt = g.badgeZh ? (lang === 'en' ? g.badgeEn : g.badgeZh) : (g.strip ? (lang === 'en' ? 'LIVE DATA' : '真实后台数据') : '');
+      const bCls = g.badgeColor === 'sky' ? 'sky' : '';
+      const tag = bTxt ? `<span class="f3-strip-tag ${bCls}">${bTxt}</span>` : '';
+      return `<div class="f3-gcard ${cls}" data-gi="${gi}">${tag}<img src="${bank(g.key)}" alt=""><div class="f3-gcap">${cap}<small>${sub}</small></div></div>`;
+    }).join('');
+
+    gal.querySelectorAll('.f3-gcard[data-gi]').forEach(card => {
+      card.addEventListener('click', () => {
+        openMediaModal(proj.gallery[Number(card.dataset.gi)]);
+      });
+    });
+
+    // If modal is currently open while language switches, re-render modal in new language!
+    if (activeModalItem && document.getElementById('lightbox').classList.contains('open')) {
+      openMediaModal(activeModalItem, true);
+    }
+  }
+
+  function stopAllVideos(){
+    document.querySelectorAll('video').forEach(v => {
+      try {
+        v.pause();
+        v.muted = true;
+        v.autoplay = false;
+        v.removeAttribute('autoplay');
+        v.querySelectorAll('source').forEach(s => s.remove());
+        v.removeAttribute('src');
+        v.src = '';
+        v.load();
+        v.remove();
+      } catch(e){}
+    });
+  }
+
+  function closeMediaModal(){
+    stopAllVideos();
+    lightboxOpen = false;
+    const lb = document.getElementById('lightbox');
+    const mediaEl = document.getElementById('lb-media');
+    if (mediaEl) mediaEl.innerHTML = '';
+    document.getElementById('lb-proof-zoom').classList.remove('open');
+    lb.classList.remove('open');
+    activeModalItem = null;
+  }
+
+  function openMediaModal(g, silent=false){
+    stopAllVideos();
+    lightboxOpen = true;
+    activeModalItem = g;
+    const d = I18N[lang];
+    const m = g.modal ? g.modal[lang] : {
+      tag: lang === 'en' ? 'Details' : '项目详情',
+      title: lang === 'en' ? g.en : g.zh,
+      stats: [{t: lang === 'en' ? g.enSub : g.zhSub, hi:true}],
+      note: ''
+    };
+    const mediaEl = document.getElementById('lb-media');
+    const infoEl = document.getElementById('lb-info');
+    const zoomBox = document.getElementById('lb-proof-zoom');
+    zoomBox.classList.remove('open');
+    document.getElementById('lb-proof-zoom-back').textContent = d.lbProofBack;
+
+    // 1. Render Left Media Stage (Video Cover + Play / Dual-Image / Single Image)
+    function renderCoverStage(){
+      if (g.type === 'dual') {
+        const lbls = lang === 'en' ? g.dualLabelsEn : g.dualLabelsZh;
+        const wxStats = lang === 'en'
+          ? `<div><b>312,179</b><span>Channels Fans</span></div><div><b>500K+</b><span>Total Followers</span></div>`
+          : `<div><b>312,179</b><span>视频号关注者</span></div><div><b>50W+</b><span>全平台累计粉丝</span></div>`;
+        mediaEl.innerHTML = `
+          <div class="lb-dual">
+            <div class="lb-dual-card">
+              <div class="d-lbl"><span>${lbls[0]}</span><b>${lbls[1]}</b></div>
+              <div class="d-imgbox"><img src="${bank(g.key)}" alt=""></div>
+            </div>
+            <div class="lb-dual-card wx-card">
+              <div class="d-lbl"><span>${lbls[2]}</span><b>${lbls[3]}</b></div>
+              <div class="d-imgbox">
+                <img src="${bank(g.key2)}" alt="">
+                <div class="lb-wx-kpis">${wxStats}</div>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+      if (g.type === 'dual2') {
+        const lbls = lang === 'en' ? g.dualLabelsEn : g.dualLabelsZh;
+        mediaEl.innerHTML = `
+          <div class="lb-dual">
+            <div class="lb-dual-card">
+              <div class="d-lbl"><span>${lbls[0]}</span><b>${lbls[1]}</b></div>
+              <div class="d-imgbox"><img src="${bank(g.modalKey1 || g.key)}" alt=""></div>
+            </div>
+            <div class="lb-dual-card">
+              <div class="d-lbl"><span>${lbls[2]}</span><b>${lbls[3]}</b></div>
+              <div class="d-imgbox"><img src="${bank(g.modalKey2 || g.key2)}" alt=""></div>
+            </div>
+          </div>`;
+        return;
+      }
+      if (g.type === 'profile') {
+        const kpis = (lang === 'en' ? g.profileKpisEn : g.profileKpisZh) || [];
+        const kHtml = kpis.map(k => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+        mediaEl.innerHTML = `
+          <div class="lb-profile-stage">
+            <img src="${bank(g.key)}" alt="">
+            <div class="lb-wx-kpis">${kHtml}</div>
+          </div>`;
+        return;
+      }
+      if (g.type === 'video') {
+        mediaEl.innerHTML = `
+          <div class="lb-stage-single is-vid" id="lb-vid-stage">
+            <div class="lb-vid-cover-box" id="lb-vid-cover-hit">
+              <img src="${bank(g.key)}" alt="">
+            </div>
+            <div class="lb-vid-bar">
+              <button class="lb-play-btn" id="lb-play-btn-main" type="button">${d.lbPlay}</button>
+              <span class="lb-dur-tag">${g.dur || ''}</span>
+            </div>
+          </div>`;
+        document.getElementById('lb-vid-cover-hit').addEventListener('click', startVideoPlayback);
+        document.getElementById('lb-play-btn-main').addEventListener('click', startVideoPlayback);
+        return;
+      }
+      mediaEl.innerHTML = `
+        <div class="lb-stage-single ${g.strip ? 'is-strip' : ''}">
+          <img src="${bank(g.key)}" alt="">
+        </div>`;
+    }
+
+    function startVideoPlayback(){
+      stopAllVideos();
+      clickSound(620, 0.05);
+      const stage = document.getElementById('lb-vid-stage');
+      if (!stage) return;
+      stage.innerHTML = `<video id="lb-video-player" controls playsinline poster="${bank(g.key)}" src="${g.videoSrc}"></video>`;
+      const v = document.getElementById('lb-video-player');
+      const showFallback = () => {
+        stopAllVideos();
+        stage.innerHTML = `
+          <img src="${bank(g.key)}" alt="">
+          <div class="lb-vid-fallback">
+            <span>${d.lbFallbackTip}</span>
+            <button type="button" id="lb-fb-back">${d.lbBackCover}</button>
+          </div>`;
+        const b = document.getElementById('lb-fb-back');
+        if (b) b.addEventListener('click', renderCoverStage);
+      };
+      v.addEventListener('error', showFallback);
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+
+    renderCoverStage();
+
+    // 2. Render Right Commentary + Optional Companion Backend Proof
+    const kickerCls = g.badgeColor === 'sky' ? 'sky' : '';
+    const statsHtml = (m.stats || []).map(s => `<span class="${s.hi?'hi':''}">${s.t}</span>`).join('');
+    const companionHtml = g.companionImg ? `
+      <div class="lb-companion" id="lb-companion-box">
+        <div class="lb-comp-head">
+          <span>${lang === 'en' ? g.companionEn : g.companionZh}</span>
+          <small>${d.lbZoomProof} ↗</small>
+        </div>
+        <img src="${bank(g.companionImg)}" alt="">
+      </div>` : '';
+    const playActHtml = g.type === 'video' ? `
+      <div class="lb-actions">
+        <button class="lb-act-play" id="lb-side-play" type="button">${d.lbPlay}</button>
+        <button class="lb-act-sec" id="lb-side-cover" type="button">${d.lbBackCover}</button>
+      </div>` : '';
+
+    infoEl.innerHTML = `
+      <span class="lb-kicker ${kickerCls}">${m.tag}</span>
+      <div class="lb-title">${m.title}</div>
+      <div class="lb-stats">${statsHtml}</div>
+      <div class="lb-note">${m.note}</div>
+      ${companionHtml}
+      ${playActHtml}
+    `;
+
+    if (g.companionImg) {
+      document.getElementById('lb-companion-box').addEventListener('click', () => {
+        document.getElementById('lb-proof-zoom-img').src = bank(g.companionImg);
+        zoomBox.classList.add('open');
+        clickSound(560, 0.045);
+      });
+    }
+    if (g.type === 'video') {
+      document.getElementById('lb-side-play').addEventListener('click', startVideoPlayback);
+      document.getElementById('lb-side-cover').addEventListener('click', () => {
+        stopAllVideos();
+        renderCoverStage();
+      });
+    }
+
+    document.getElementById('lightbox').classList.add('open');
+    if (!silent) clickSound(580, 0.045);
+  }
+
+  function openProjectDetail(pIdx){
+    if (typeof pIdx === 'number' && pIdx !== currentProject) selectProject(pIdx);
+    projectDetailOpen = true;
+    renderProjectDetail(currentProject);
+    document.getElementById('f3-overview-left').classList.add('hidden-overview');
+    document.getElementById('f3-mosaic-hit').classList.add('hidden-overview');
+    document.getElementById('f3-hint').classList.add('hidden-overview');
+    document.getElementById('f3-detail').classList.add('open');
+    clickSound(540, 0.06);
+  }
+
+  function closeProjectDetail(silent=false){
+    projectDetailOpen = false;
+    document.getElementById('f3-overview-left').classList.remove('hidden-overview');
+    document.getElementById('f3-mosaic-hit').classList.remove('hidden-overview');
+    document.getElementById('f3-hint').classList.remove('hidden-overview');
+    document.getElementById('f3-detail').classList.remove('open');
+    closeMediaModal();
+    if (!silent) clickSound(360, 0.05);
+  }
+
+  function paintMosaicTile(wrap, spec){
+    const isAct = wrap.classList.contains('active');
+    wrap.className = 'tile-img-wrap' + (isAct ? ' active' : '') + (spec.cls ? ' ' + spec.cls : '') + (spec.sq ? ' tm-sq' : '');
+    if (spec.img) {
+      wrap.innerHTML = `<img src="${bank(spec.img)}" alt="">`;
+    } else if (spec.chZh || spec.chEn) {
+      const txt = lang === 'en' ? (spec.chEn || spec.chZh) : spec.chZh;
+      wrap.innerHTML = `<span class="tm-ch ${lang==='en'?'en':''}">${txt}</span>`;
+    } else if (spec.kZh || spec.kEn) {
+      const k = lang === 'en' ? (spec.kEn || spec.kZh) : spec.kZh;
+      const s = lang === 'en' ? (spec.sEn || spec.sZh || '') : (spec.sZh || '');
+      wrap.innerHTML = `<span class="tm-k">${k}</span>${s ? `<span class="tm-s">${s}</span>` : ''}`;
+    } else {
+      wrap.innerHTML = '';
+    }
+  }
+
+  function renderProjectMosaic(pIdx, animate=true){
+    const grid = PROJECTS[pIdx].mosaic;
+    if (!grid) return;
+    cubies.forEach(c => {
+      if (c.oz === 1 && c.tileWrap) {
+        const ti = Number(c.tileWrap.dataset.ti);
+        const spec = grid[ti] || {cls:'tm-blue'};
+        if (!animate) {
+          paintMosaicTile(c.tileWrap, spec);
+        } else {
+          const delay = ((c.ox + 1) + (c.oy + 1)) * 55;
+          setTimeout(() => {
+            c.flipExtra = Math.PI;
+            paintMosaicTile(c.tileWrap, spec);
+          }, delay);
+        }
+      }
+    });
+  }
+
+  function selectProject(pIdx){
+    closeMediaModal();
+    currentProject = pIdx;
+    clickSound(480, 0.045);
+    renderProjectText(pIdx);
+    renderProjectDetail(pIdx);
+    renderProjectMosaic(pIdx, true);
+  }
+
+  function renderStepText(sIdx){
+    const s = STEPS[sIdx];
+    const t = s[lang];
+    document.getElementById('f5-pill').textContent = `${s.code} · ${t.date.split('·')[0].trim()}`;
+    document.getElementById('f5-step-code').textContent = s.code;
+    document.getElementById('f5-date').textContent = t.date;
+    document.getElementById('f5-org').textContent = t.org;
+    document.getElementById('f5-title').textContent = t.title;
+    document.getElementById('f5-pts').innerHTML =
+      `<div><span>01</span>${t.p1}</div><div><span>02</span>${t.p2}</div>`;
+    document.querySelectorAll('#f5-nav .f5-sbtn').forEach((b, i) => b.classList.toggle('on', i === sIdx));
+  }
+
+  function selectStep(sIdx){
+    activeStep = sIdx;
+    syncCubieClasses();
+    clickSound(360 + sIdx * 35, 0.045);
+    renderStepText(sIdx);
+    walker.classList.remove('hop');
+    void walker.offsetWidth;
+    walker.classList.add('hop');
+  }
+
+  /* ---------- Compute Per-Cubie Target 3D Transform for Every Face ---------- */
+  // Bar Chart layout (23 blocks across 4 columns: heights 8, 6, 5, 4)
+  const BAR_HEIGHTS = [8, 6, 5, 4];
+  const BAR_MAP = [];
+  for (let b = 0; b < 4; b++) {
+    for (let h = 0; h < BAR_HEIGHTS[b]; h++) BAR_MAP.push({b, h});
+  }
+
+  // Update bar/stair highlight classes ONLY when state changes (0 DOM class mutations per frame!)
+  function syncCubieClasses(){
+    cubies.forEach((c, k) => {
+      const cl = c.el.classList;
+      cl.remove('bar-hi', 'st-c0', 'st-c1', 'st-c2', 'st-active');
+      if (currentFace === 3 && k < BAR_MAP.length) {
+        if (activeBar === BAR_MAP[k].b) cl.add('bar-hi');
+      } else if (currentFace === 4 && k < 15) {
+        const sg = Math.floor(k / 3);
+        cl.add(sg <= 1 ? 'st-c0' : (sg <= 3 ? 'st-c1' : 'st-c2'));
+        if (sg === activeStep && k % 3 === 1) cl.add('st-active');
+      }
+    });
+  }
+
+  let lastFrame = performance.now();
+  function renderLoop(now){
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastFrame) * 0.001));
+    lastFrame = now;
+    const dtScale = dt * 60;
+    // Pause background 3D GPU updates while full-screen modal / video player is open!
+    if (lightboxOpen) {
+      requestAnimationFrame(renderLoop);
+      return;
+    }
+
+    idleTime = now * 0.001;
+    stepTwist(now);
+
+    // Gentle auto-float yaw when not dragging (delta-time normalized for 60Hz & 120Hz!)
+    if (!dragging && (currentFace === 0 || currentFace === 1 || currentFace === 5)) {
+      targetYaw += (currentFace === 5 ? 0.0055 : 0.0032) * dtScale;
+    }
+    const camLerp = 1 - Math.pow(1 - 0.09, dtScale);
+    camYaw += (targetYaw - camYaw) * camLerp;
+    camPitch += (targetPitch - camPitch) * camLerp;
+
+    const u = cachedW / 100; // 1 cqw in px (no DOM reflow!)
+    const gap = 7.45 * u; // cubie spacing
+    const transElapsed = (now - faceTransStart) * 0.001;
+
+    const qCam = qMul(qAxis(1, 0, 0, camPitch), qAxis(0, 1, 0, camYaw));
+
+    // For FACE 04 Spiral Staircase: rotate smoothly to bring activeStep forward
+    const stairRotBase = -activeStep * 0.58 + Math.sin(idleTime * 0.7) * 0.05;
+    const stairTiltX = -0.34;
+    const qStairCam = qAxis(1, 0, 0, stairTiltX);
+    let walkerTarget = [0, 0, 0];
+
+    cubies.forEach((c, k) => {
+      let tPos = [0, 0, 0];
+      let tQ = [0, 0, 0, 1];
+      let tSc = [1, 1, 1];
+
+      if (currentFace === 0 || currentFace === 1) {
+        // ---- COVER & 01: REAL PLAYABLE 3x3x3 RUBIK'S CUBE (with 27-cubie fly-in assembly!) ----
+        let lx = c.gx * gap, ly = c.gy * gap, lz = c.gz * gap;
+        let qLocal = c.qCube;
+
+        // Apply active single-slice 90° twist in real time!
+        if (activeTwist) {
+          const {axis, layer, dir, progress} = activeTwist;
+          const match = (axis==='x' && c.gx===layer) || (axis==='y' && c.gy===layer) || (axis==='z' && c.gz===layer);
+          if (match) {
+            const ang = dir * progress * Math.PI * 0.5;
+            const qTw = axis==='x' ? qAxis(1,0,0,ang) : (axis==='y' ? qAxis(0,1,0,ang) : qAxis(0,0,1,ang));
+            const rv = rotVec([lx, ly, lz], qTw);
+            lx = rv[0]; ly = rv[1]; lz = rv[2];
+            qLocal = qMul(qTw, qLocal);
+          }
+        }
+
+        const wp = rotVec([lx, ly, lz], qCam);
+        const cx = currentFace === 0 ? 3.5 * u : -24.5 * u;
+        const cy = (currentFace === 0 ? -3.0 : 1.5) * u + Math.sin(idleTime * 1.6) * 0.45 * u;
+        const scale = currentFace === 0 ? 0.94 : 0.86;
+        const assembledPos = [cx + wp[0]*scale, cy + wp[1]*scale, wp[2]*scale];
+        const assembledQ = qMul(qCam, qLocal);
+
+        if (currentFace === 0 && assembling) {
+          const elapsedSec = (now - assembleStart) / 1000;
+          const rawP = clamp01((elapsedSec - c.flyDelay) / 1.15);
+          const p = easeOutQuint(rawP);
+          const sx = c.scatter[0] * u, sy = c.scatter[1] * u, sz = c.scatter[2];
+          tPos = [
+            sx * (1 - p) + assembledPos[0] * p,
+            sy * (1 - p) + assembledPos[1] * p,
+            sz * (1 - p) + assembledPos[2] * p
+          ];
+          tQ = qSlerp(c.qScatter, assembledQ, p);
+          const sFly = (0.38 + (scale - 0.38) * p);
+          tSc = [sFly, sFly, sFly];
+          if (elapsedSec >= ASSEMBLE_TOTAL / 1000) assembling = false;
+        } else {
+          tPos = assembledPos;
+          tQ = assembledQ;
+          tSc = [scale, scale, scale];
+        }
+
+      } else if (currentFace === 2) {
+        // ---- 02 CASE WALL: 9 tiles peel & fly individually across in a staggered 3D wave! ----
+        const waveDelay = ((c.ox + 1) * 0.055 + (c.oy + 1) * 0.045);
+        if (c.oz === 1) {
+          if (transElapsed >= waveDelay) c.flipExtra *= 0.86;
+          if (projectDetailOpen) {
+            const stepX = 18.6 * u;
+            const stepY = 14.5 * u;
+            tPos = [-16.8 * u + c.ox * stepX, 0.5 * u + c.oy * stepY, -30];
+            tQ = qAxis(0, 1, 0, c.flipExtra);
+            tSc = [2.42, 1.92, 0.16];
+          } else {
+            const tileStep = 8.9 * u;
+            const arcP = clamp01((transElapsed - waveDelay) / 0.58);
+            const flutter = Math.sin(arcP * Math.PI); // 0 -> 1 -> 0 smooth aerial arc!
+            const wx = 23.5 * u + c.ox * tileStep;
+            const wy = 0.8 * u + c.oy * tileStep - flutter * (4.2 + c.oy * 2.4) * u;
+            const wz = 24 + flutter * (120 + (c.ox + 1) * 35);
+            const qTile = qMul(
+              qAxis(0, 1, 0, -0.14 + Math.sin(idleTime + c.ox*0.4)*0.03 + c.flipExtra),
+              qAxis(1, 0, 0, 0.06 + flutter * 0.28 * (c.oy || 0.6))
+            );
+            tPos = [wx, wy, wz];
+            tQ = qTile;
+            tSc = [1.18, 1.18, 0.28];
+          }
+        } else {
+          // Remaining 18 cubies sweep cleanly behind into dark obsidian depth
+          const bx = projectDetailOpen ? -16.8 * u : 23.5 * u;
+          tPos = [bx + c.ox * 9 * u, 0.8 * u + c.oy * 9 * u, -170 + c.oz * 35];
+          tQ = qAxis(0, 1, 0, projectDetailOpen ? 0 : -0.14);
+          tSc = [0.62, 0.62, 0.2];
+        }
+
+      } else if (currentFace === 3) {
+        // ---- FACE 03: 27 CUBIES STACKED INTO 4 3D BAR CHART COLUMNS ----
+        if (k < BAR_MAP.length) {
+          const {b, h} = BAR_MAP[k];
+          const isHi = (activeBar === b);
+          const colX = (8.5 + b * 11.4) * u;
+          const lift = isHi ? Math.sin(idleTime * 6 + h * 0.4) * 0.45 * u - 1.2 * u : 0;
+          const colY = (19.5 - h * 3.55) * u + lift;
+          const colZ = (b - 1.5) * 8;
+          tPos = [colX, colY, colZ];
+          tQ = qMul(qAxis(1, 0, 0, -0.32), qAxis(0, 1, 0, -0.42));
+          tSc = [0.68, 0.46, 0.68];
+        } else {
+          const sp = k - BAR_MAP.length;
+          tPos = [(10 + sp * 11) * u, -24 * u + Math.sin(idleTime * 2 + sp) * 1.4 * u, -40];
+          tQ = qMul(qAxis(1, 0, 0, idleTime * 0.7 + sp), qAxis(0, 1, 0, idleTime * 0.9));
+          tSc = [0.24, 0.24, 0.24];
+        }
+
+      } else if (currentFace === 4) {
+        // ---- FACE 04: 3D SPIRAL STAIRCASE (5 Chronological Steps · Bottom to Top) ----
+        if (k < 15) {
+          const stepGroup = Math.floor(k / 3); // 0..4 matches 5 career steps!
+          const isAct = (stepGroup === activeStep && k % 3 === 1);
+          const ang = k * 0.40 + stairRotBase;
+          const rad = 8.4 * u;
+          const localY = (14.5 - k * 2.15) * u;
+          const sx = Math.sin(ang) * rad;
+          const sz = Math.cos(ang) * rad;
+          const tilted = rotVec([sx, localY, sz], qStairCam);
+
+          tPos = [-22 * u + tilted[0], 1.5 * u + tilted[1], tilted[2]];
+          tQ = qMul(qStairCam, qAxis(0, 1, 0, ang));
+          tSc = [0.58, 0.22, 1.25];
+
+          if (isAct) {
+            walkerTarget = [tPos[0], tPos[1] - 1.2 * u, tPos[2]];
+          }
+        } else {
+          tPos = [-22 * u, 16 * u, -20];
+          tQ = qStairCam;
+          tSc = [0.02, 0.02, 0.02];
+        }
+
+      } else if (currentFace === 5) {
+        // ---- FACE 05: EXPLODED FLOATING 3D CUBE ON RIGHT + SKILLS & CONTACT ON LEFT ----
+        const expGap = gap * (1.28 + Math.sin(idleTime * 1.8 + k * 0.3) * 0.06);
+        const wp = rotVec([c.ox * expGap, c.oy * expGap, c.oz * expGap], qCam);
+        const pulse = (k % 4 === hotHighlight) ? 1.04 : 0.72;
+        tPos = [26 * u + wp[0]*0.72, 1.5 * u + wp[1]*0.72, wp[2]*0.72];
+        tQ = qMul(qCam, qAxis(0, 1, 0, (k % 4 === hotHighlight) ? idleTime * 0.8 : 0));
+        tSc = [pulse, pulse, pulse];
+      }
+
+      // Direct snap during opening fly-in, or staggered individual cubie spring across scenes!
+      const direct = (currentFace === 0 && assembling);
+      let speed = direct ? 1.0 : (currentFace === 0 && activeTwist ? 0.45 : 0.115);
+      if (!direct && transElapsed < 0.75) {
+        const dly = ((c.ox + 1) * 0.055 + (c.oy + 1) * 0.045 + (1 - c.oz) * 0.025);
+        if (transElapsed < dly) {
+          speed = 0.025; // holds back momentarily so cubies peel apart in a crisp diagonal wave!
+        } else {
+          speed = 0.105 + ((k * 7) % 5) * 0.015;
+        }
+      }
+      const stepLerp = direct ? 1.0 : (1 - Math.pow(1 - speed, dtScale));
+      c.pos[0] += (tPos[0] - c.pos[0]) * stepLerp;
+      c.pos[1] += (tPos[1] - c.pos[1]) * stepLerp;
+      c.pos[2] += (tPos[2] - c.pos[2]) * stepLerp;
+      c.q = direct ? tQ : qSlerp(c.q, tQ, Math.min(1, stepLerp + 0.03));
+      c.sc[0] += (tSc[0] - c.sc[0]) * stepLerp;
+      c.sc[1] += (tSc[1] - c.sc[1]) * stepLerp;
+      c.sc[2] += (tSc[2] - c.sc[2]) * stepLerp;
+
+      c.el.style.transform = toMatrix3d(c.q, c.pos[0], c.pos[1], c.pos[2], c.sc[0], c.sc[1], c.sc[2]);
+    });
+
+    // Fly the cute 3D walker in cleanly with the spiral stairs, then smoothly track & hop up steps!
+    if (currentFace === 4) {
+      const flyDur = 860;
+      const elapsed = now - walkerEnterStart;
+      if (!walkerLanded && elapsed < flyDur) {
+        const p = easeOutQuint(clamp01(elapsed / flyDur));
+        const startX = 24 * u;
+        const startY = -20 * u;
+        const arcLift = -Math.sin(p * Math.PI) * 10 * u;
+        const wx = startX * (1 - p) + walkerTarget[0] * p;
+        const wy = startY * (1 - p) + walkerTarget[1] * p + arcLift;
+        const sc = 0.38 + 0.62 * p;
+        const tilt = (1 - p) * -22;
+        walkerPos = [wx, wy];
+        walkerInit = true;
+        walker.style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotate(${tilt.toFixed(1)}deg)`;
+      } else {
+        if (!walkerLanded) {
+          walkerLanded = true;
+          walkerPos = [walkerTarget[0], walkerTarget[1]];
+          walker.classList.remove('hop');
+          void walker.offsetWidth;
+          walker.classList.add('hop');
+        }
+        if (!walkerInit) { walkerPos = [walkerTarget[0], walkerTarget[1]]; walkerInit = true; }
+        walkerPos[0] += (walkerTarget[0] - walkerPos[0]) * 0.16;
+        walkerPos[1] += (walkerTarget[1] - walkerPos[1]) * 0.16;
+        walker.style.transform = `translate3d(${walkerPos[0].toFixed(1)}px, ${walkerPos[1].toFixed(1)}px, 0)`;
+      }
+    }
+
+    requestAnimationFrame(renderLoop);
+  }
+  requestAnimationFrame(renderLoop);
+
+  /* ---------- Pointer Drag to Rotate Cube 360° ---------- */
+  const hit = document.getElementById('cube-hit');
+  hit.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    hit.setPointerCapture(e.pointerId);
+  });
+  hit.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    targetYaw += dx * 0.011;
+    targetPitch = Math.max(-1.2, Math.min(1.2, targetPitch - dy * 0.011));
+  });
+  hit.addEventListener('pointerup', () => { dragging = false; });
+
+  /* ---------- Mouse Wheel Face Switching (debounced cleanly) ---------- */
+  let wheelLock = 0;
+  app.addEventListener('wheel', e => {
+    if (projectDetailOpen || document.getElementById('lightbox').classList.contains('open')) return;
+    if (Math.abs(e.deltaY) < 18) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - wheelLock < 650) return;
+    wheelLock = now;
+    if (e.deltaY > 0 && currentFace < 5) setFace(currentFace + 1);
+    else if (e.deltaY < 0 && currentFace > 0) setFace(currentFace - 1);
+  }, {passive:false});
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') setFace(currentFace + 1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   setFace(currentFace - 1);
+  });
+
+  /* ---------- Wire All UI Controls ---------- */
+  document.querySelectorAll('#dock button').forEach(b => b.addEventListener('click', () => setFace(Number(b.dataset.face))));
+  document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', () => {
+    document.getElementById('dir-modal').classList.remove('open');
+    setFace(Number(el.dataset.jump));
+  }));
+  document.getElementById('go-home').addEventListener('click', () => setFace(0));
+  document.getElementById('btn-next0').addEventListener('click', () => setFace(1));
+  document.getElementById('btn-to-stairs').addEventListener('click', () => setFace(4));
+
+  document.getElementById('btn-twist').addEventListener('click', () => randomTwist(1, 320));
+  document.getElementById('btn-scramble').addEventListener('click', () => randomTwist(5, 210));
+  document.getElementById('btn-solve').addEventListener('click', () => {
+    solveCube();
+    const b = document.getElementById('btn-solve');
+    b.textContent = I18N[lang].btnSolveDone;
+    setTimeout(() => { b.textContent = I18N[lang].btnSolve; }, 850);
+  });
+  document.getElementById('btn-assemble').addEventListener('click', () => {
+    replayAssemble();
+    const b = document.getElementById('btn-assemble');
+    b.textContent = I18N[lang].btnAssembleRun;
+    setTimeout(() => { b.textContent = I18N[lang].btnAssemble; }, 1800);
+  });
+
+  document.getElementById('btn-lang').addEventListener('click', () => {
+    clickSound(560, 0.045);
+    applyLanguage(lang === 'zh' ? 'en' : 'zh');
+  });
+
+  document.getElementById('btn-sound').addEventListener('click', e => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? I18N[lang].sfxOn : I18N[lang].sfxOff;
+  });
+  document.getElementById('btn-dir').addEventListener('click', () => {
+    closeMediaModal();
+    document.getElementById('dir-modal').classList.add('open');
+  });
+  document.getElementById('dir-close').addEventListener('click', () => document.getElementById('dir-modal').classList.remove('open'));
+
+  document.querySelectorAll('#p3-list .f3-item').forEach(el => {
+    el.addEventListener('click', () => selectProject(Number(el.dataset.p)));
+  });
+  document.getElementById('f3-mosaic-hit').addEventListener('click', () => openProjectDetail(currentProject));
+  document.getElementById('btn-open-detail').addEventListener('click', () => openProjectDetail(currentProject));
+  document.getElementById('btn-close-detail').addEventListener('click', () => closeProjectDetail());
+  document.querySelectorAll('#f3-mini-tabs button').forEach(b => {
+    b.addEventListener('click', () => selectProject(Number(b.dataset.dp)));
+  });
+  document.getElementById('lb-close').addEventListener('click', () => closeMediaModal());
+  document.getElementById('lb-proof-zoom-back').addEventListener('click', () => {
+    document.getElementById('lb-proof-zoom').classList.remove('open');
+  });
+  document.getElementById('lb-proof-zoom').addEventListener('click', e => {
+    if (e.target.id === 'lb-proof-zoom') document.getElementById('lb-proof-zoom').classList.remove('open');
+  });
+  document.getElementById('lightbox').addEventListener('click', e => {
+    if (e.target.id === 'lightbox') closeMediaModal();
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (document.getElementById('lb-proof-zoom').classList.contains('open')) {
+        document.getElementById('lb-proof-zoom').classList.remove('open');
+      } else if (document.getElementById('lightbox').classList.contains('open')) {
+        closeMediaModal();
+      } else if (projectDetailOpen) {
+        closeProjectDetail();
+      }
+    }
+  });
+
+  document.querySelectorAll('#f4-bars-ui .f4-col-lbl').forEach(el => {
+    const idx = Number(el.dataset.bar);
+    el.addEventListener('pointerenter', () => {
+      activeBar = idx;
+      syncCubieClasses();
+      document.getElementById('f4-desc').textContent = BAR_INFO[lang][idx];
+    });
+    el.addEventListener('pointerleave', () => {
+      activeBar = -1;
+      syncCubieClasses();
+      document.getElementById('f4-desc').textContent = I18N[lang].f4DescDefault;
+    });
+    el.addEventListener('click', () => {
+      activeBar = idx;
+      syncCubieClasses();
+      clickSound(460 + idx*50, 0.05);
+      document.getElementById('f4-desc').textContent = BAR_INFO[lang][idx];
+    });
+  });
+
+  document.querySelectorAll('#f5-nav .f5-sbtn').forEach(b => {
+    b.addEventListener('click', () => selectStep(Number(b.dataset.step)));
+  });
+
+  document.querySelectorAll('#f6-skills .f6-sk').forEach(card => {
+    card.addEventListener('click', () => {
+      hotHighlight = Number(card.dataset.h);
+      clickSound(500, 0.045);
+      document.querySelectorAll('#f6-skills .f6-sk').forEach((x,i) => x.classList.toggle('on', i === hotHighlight));
+    });
+  });
+
+  const IELTS_MODAL_ITEM = {
+    type:'img', key:'ielts_report', badgeColor:'y',
+    modal:{
+      zh:{
+        tag:'官方语言能力凭证 · CEFR C1',
+        title:'雅思 Academic 总分 7.5（听 8.0 · 读 8.5 · 说 7.0 · 写 6.5）',
+        stats:[{t:'总分 7.5 / C1 水平',hi:true},{t:'听力 8.0',hi:true},{t:'阅读 8.5',hi:true},{t:'口语 7.0'},{t:'CET-6 592'}],
+        note:'官方雅思学术类总分 <b>7.5（CEFR C1 高级流利水平）</b>，大学英语六级 <b>592 分</b>。本科期间曾担任外籍教授授课口译，在香港城市大学全英文授课硕士项目中独立完成多次全英文学术汇报，并于 TCL 雷鸟在全英文环境下运营美/英/澳/加/意/法六国平台业务，具备出色的跨文化工作与英文内容策划能力。'
+      },
+      en:{
+        tag:'Official English Credential · CEFR C1',
+        title:'IELTS Academic Overall 7.5 (L 8.0 · R 8.5 · S 7.0 · W 6.5)',
+        stats:[{t:'Overall 7.5 (CEFR C1)',hi:true},{t:'Listening 8.0',hi:true},{t:'Reading 8.5',hi:true},{t:'Speaking 7.0'},{t:'CET-6 592'}],
+        note:'Official IELTS Academic score of <b>7.5 (CEFR C1)</b> alongside CET-6 592. Served as classroom interpreter for visiting international faculty at STA, completed an English-taught Master’s at CityU Hong Kong, and ran multi-country English content operations across US/UK/AU/CA/IT/FR at TCL.'
+      }
+    }
+  };
+
+  document.getElementById('f6-ielts-slot').addEventListener('click', () => {
+    hotHighlight = 3;
+    openMediaModal(IELTS_MODAL_ITEM);
+  });
+
+  document.querySelectorAll('.f6-cp').forEach(b => {
+    b.addEventListener('click', () => {
+      const val = b.dataset.copy;
+      const ci = Number(b.dataset.ci);
+      if (navigator.clipboard) navigator.clipboard.writeText(val).catch(()=>{});
+      b.textContent = I18N[lang].copiedPrefix + val + ' ✓';
+      clickSound(620, 0.05);
+      setTimeout(() => { b.textContent = I18N[lang].f6Contact[ci]; }, 1400);
+    });
+  });
+
+  // Init face & language (supports ?f=0..5 and ?lang=en)
+  const params = new URLSearchParams(location.search);
+  const startFace = params.has('f') ? Number(params.get('f')) : 0;
+  const startLang = params.get('lang') === 'en' ? 'en' : 'zh';
+  setFace(startFace);
+  applyLanguage(startLang);
+  if (startFace === 0) {
+    assembling = true;
+    assembleStart = performance.now();
+  } else {
+    assembling = false;
+  }
+})();
+</script>
+</body>
+</html>
