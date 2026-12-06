@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CASH³ · 周凯欣 3D 魔方交互作品集</title>
 <style>
 :root{
@@ -1038,6 +1038,458 @@ body{
   margin-top:8px;font-size:12px;color:var(--ui-muted);flex-wrap:wrap;
 }
 .below b{color:var(--ui-fg)}
+
+/* ========================================================
+   MOBILE PORTRAIT ADAPTATION (Full-screen native vertical layout)
+   Desktop (>820px landscape) remains 100% untouched pixel-for-pixel!
+   ======================================================== */
+@media (max-width: 820px) and (orientation: portrait), (max-width: 640px) {
+  html, body{
+    height:100%;
+    overflow:hidden;
+    background:#0C0E14;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .shell{
+    max-width:none;width:100%;height:100vh;height:100dvh;margin:0;
+  }
+  .app{
+    width:100%;height:100%;aspect-ratio:auto;
+    border-radius:0;border:0;
+  }
+  .below{display:none}
+  .bg-grid{background-size:24px 24px}
+
+  /* Compact Mobile Topbar */
+  .topbar{
+    left:14px;right:14px;
+    top:max(10px, env(safe-area-inset-top));
+    gap:8px;
+  }
+  .tb-logo{font-size:20px}
+  .tb-logo sup{font-size:11px}
+  .tb-role,.tb-pill,.tb-status{display:none}
+  .tb-right{gap:6px}
+  .tb-btn{
+    padding:6px 10px;font-size:12px;border-radius:999px;
+  }
+
+  /* Mobile 3D Stage & Cubie Sizing (bigger crisp cubies!) */
+  .stage3d{
+    perspective:900px;
+    transition:opacity .35s ease;
+  }
+  .app[data-face="1"] .stage3d,
+  .app[data-face="5"] .stage3d{
+    opacity:.16;
+  }
+  .app[data-face="2"].detail-open .stage3d{
+    opacity:.1;
+  }
+  .cubie{
+    width:15.5cqw;height:15.5cqw;
+    margin-left:-7.75cqw;margin-top:-7.75cqw;
+  }
+  .cface{border-radius:6px;padding:2.5px}
+  .cface .sticker{border-radius:4px}
+  .st-big{font-size:20px}
+  .st-mid{font-size:12px}
+  .st-sm{font-size:10px}
+  .st-sub{font-size:8px;margin-top:2px}
+  .cface .sticker .tile-img-wrap .tm-ch{font-size:24px}
+  .cface .sticker .tile-img-wrap .tm-ch.en{font-size:14px}
+  .cface .sticker .tile-img-wrap .tm-k{font-size:11.5px}
+  .cface .sticker .tile-img-wrap .tm-s{font-size:8px;margin-top:2px}
+
+  /* Touch drag zone ONLY on Face 0 cube area so scrolling works everywhere else */
+  .cube-hit{pointer-events:none}
+  .app[data-face="0"] .cube-hit{
+    pointer-events:auto;
+    top:185px;bottom:165px;left:0;right:0;
+    touch-action:none;
+  }
+  .cube-shadow{
+    width:190px;height:38px;margin-left:-95px;margin-top:-19px;
+  }
+  .stair-pole{
+    left:50%;top:182px;width:5px;height:185px;
+    margin-left:-2.5px;margin-top:-92px;
+  }
+  .walker{
+    width:24px;height:40px;margin-left:-12px;margin-top:-40px;
+  }
+  .wk-head{width:17px;height:17px;border-radius:6px}
+  .wk-head::before,.wk-head::after{top:6px;width:2.5px;height:4px}
+  .wk-head::before{left:4px}.wk-head::after{right:4px}
+  .wk-body{width:14px;height:15px;margin-top:1.5px;border-radius:4px}
+  .wk-legs{gap:2.5px;margin-top:1px}
+  .wk-legs i{width:4.5px;height:6px;border-radius:2px}
+
+  /* Bottom Persistent 6-Tab Dock */
+  .dock{
+    left:8px;right:8px;transform:none;
+    bottom:max(10px, env(safe-area-inset-bottom));
+    padding:4px;gap:2px;
+    justify-content:space-between;
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .dock::-webkit-scrollbar{display:none}
+  .dock button{
+    flex:1 0 auto;
+    font-size:11.5px;font-weight:800;
+    padding:8px 7px;border-radius:999px;
+    text-align:center;
+  }
+
+  /* ---------- FACE 0: Cover (Header + Big Center 3D Cube + Bottom Controls) ---------- */
+  .f1-left{
+    position:absolute;left:16px;right:16px;top:calc(max(10px, env(safe-area-inset-top)) + 48px);
+    transform:none;max-width:none;text-align:center;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .f1-name{font-size:32px;line-height:1.08}
+  .f1-roles{
+    justify-content:center;gap:4px 6px;
+    font-size:13px;margin-top:7px;
+  }
+  .f1-edu{font-size:12.5px;margin-top:6px}
+  .f1-perf{
+    font-size:12.5px;margin-top:4px;line-height:1.45;
+  }
+  .f1-perf br{display:none}
+  .f1-perf b:first-of-type::after{content:" · ";font-weight:400;opacity:.45}
+  .f1-enter{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 118px);
+    margin-top:0;padding:10px 28px;font-size:14px;
+    white-space:nowrap;z-index:30;
+  }
+  .f1-legend{display:none}
+  .f1-playbar{
+    left:10px;right:10px;transform:none;
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 56px);
+    gap:5px;
+  }
+  .f1-actions{gap:5px;flex-wrap:nowrap;justify-content:center}
+  .f1-act{padding:5px 9px;font-size:11px;white-space:nowrap}
+  .f1-playnote{font-size:11px;gap:5px}
+  .f1-playnote b{font-size:11.5px}
+
+  /* ---------- FACE 1: About Me (Full scrollable card) ---------- */
+  .f2-right{
+    position:absolute;left:0;right:0;
+    top:calc(max(10px, env(safe-area-inset-top)) + 48px);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    width:auto;
+    justify-content:flex-start;
+    padding:8px 16px 24px;
+    gap:12px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .f2-id{gap:12px}
+  .f2-av{width:58px;height:58px;border-width:2px}
+  .f2-id-text{gap:3px}
+  .f2-id-text b{font-size:19px}
+  .f2-id-text span{font-size:12.5px;line-height:1.4}
+  .f2-edu{grid-template-columns:1fr;gap:8px}
+  .f2-edu-card{
+    border-left-width:3.5px;border-radius:10px;padding:10px 12px;
+    background:rgba(255,255,255,.94);
+  }
+  .f2-edu-card b{font-size:14px}
+  .f2-edu-card span{font-size:12px;margin-top:2px}
+  .f2-edu-card small{font-size:11.5px;margin-top:3px;line-height:1.4}
+  .f2-bio{
+    font-size:14px;line-height:1.65;
+    background:rgba(255,255,255,.86);border-radius:12px;
+    padding:12px 14px;border:1px solid rgba(0,33,102,.08);
+  }
+  .f2-stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .f2-st{border-radius:12px;padding:11px 8px;text-align:center}
+  .f2-st b{font-size:20px}
+  .f2-st span{font-size:11px;margin-top:4px;line-height:1.25}
+  .f2-tags{gap:6px}
+  .f2-tags i{font-size:12px;padding:4px 10px}
+
+  /* ---------- FACE 2: Project Showcase (Top 3x3 Mosaic + Bottom Scroll List) ---------- */
+  .f3-mosaic-hit{
+    left:50%;right:auto;transform:translateX(-50%);
+    top:calc(max(10px, env(safe-area-inset-top)) + 52px);
+    width:236px;height:218px;
+    padding-bottom:6px;border-radius:14px;
+  }
+  .f3-mosaic-badge{padding:6px 14px;font-size:12px}
+  .f3-hint{display:none}
+  .f3-left{
+    position:absolute;left:0;right:0;
+    top:calc(max(10px, env(safe-area-inset-top)) + 276px);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    width:auto;justify-content:flex-start;
+    padding:8px 16px 24px;gap:10px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .f3-eyebrow{font-size:11.5px;letter-spacing:.08em}
+  .f3-title{font-size:21px;line-height:1.22}
+  .f3-sub{font-size:13px;line-height:1.55}
+  .f3-metric-row{gap:3px;margin:0}
+  .f3-metric{font-size:18px;white-space:normal;line-height:1.25}
+  .f3-mlbl{font-size:12px;line-height:1.4}
+  .f3-list{gap:6px;margin-top:2px}
+  .f3-item{padding:10px 12px;border-radius:10px;gap:8px}
+  .f3-item:hover{transform:none}
+  .f3-item b{font-size:13px;line-height:1.3}
+  .f3-item span{font-size:11.5px}
+  .f3-open-btn{
+    width:100%;text-align:center;
+    padding:11px 16px;font-size:14px;margin-top:4px;
+  }
+
+  /* Mobile Deep-Dive Detail View (Vertical single scroll via display:contents ordering!) */
+  .f3-detail{
+    top:calc(max(10px, env(safe-area-inset-top)) + 44px);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 56px);
+    left:0;right:0;
+    display:flex;flex-direction:column;gap:10px;
+    padding:10px 14px 26px;
+    background:rgba(10,13,20,.96);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .f3-det-right{display:contents}
+  .f3-det-nav{order:1;gap:8px;flex-shrink:0}
+  .f3-back{padding:7px 13px;font-size:12.5px}
+  .f3-mini-tabs{gap:5px}
+  .f3-mini-tabs button{padding:5px 9px;font-size:12px;border-radius:6px}
+  .f3-det-title{order:2;font-size:19px;line-height:1.25;color:#fff;flex-shrink:0}
+  .f3-det-kpis{order:3;gap:6px;flex-shrink:0}
+  .f3-det-kpis span{font-size:11.5px;padding:4px 10px}
+  .f3-det-left{
+    order:4;position:static;width:100%;height:auto;
+    transform:none !important;padding:10px;border-radius:12px;
+    gap:8px;flex-shrink:0;
+  }
+  #f3-det-sections{
+    order:5;display:flex;flex-direction:column;gap:10px;
+    color:#F8FAFC;flex-shrink:0;padding-top:4px;
+  }
+  .f3-det-sec{padding-top:10px}
+  .f3-det-sec h4{font-size:13px;margin-bottom:4px}
+  .f3-det-sec p{font-size:13.5px;line-height:1.6}
+
+  .f3-det-lhead{
+    flex-direction:column;align-items:flex-start;gap:3px;font-size:11.5px;
+  }
+  .f3-det-lhead b{font-size:13px}
+  .f3-gallery,
+  .f3-gallery.count-5,
+  .f3-gallery.count-4,
+  .f3-gallery.count-3,
+  .f3-gallery.count-3-bento,
+  .f3-gallery.count-4-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    grid-template-rows:auto;
+    gap:9px;flex:none;
+  }
+  .f3-gallery .f3-gcard{
+    grid-column:span 1 !important;
+    min-height:175px;border-radius:10px;
+  }
+  .f3-gallery .f3-gcard.wide-split{
+    grid-column:span 2 !important;
+    min-height:132px;
+  }
+  .f3-gallery.count-3 .f3-gcard:nth-child(3){
+    grid-column:span 2 !important;
+    min-height:190px;
+  }
+  .f3-gcard.vid-sq,
+  .f3-gallery.count-3 .f3-gcard.vid-sq{
+    padding:34px 8px 46px;
+  }
+  .f3-gcard.contain{padding:10px 8px 46px}
+  .f3-gcard.strip{padding:30px 10px 46px}
+  .f3-strip-tag{left:8px;top:8px;font-size:10.5px;padding:2.5px 8px}
+  .f3-play-dot{right:8px;top:8px;width:28px;height:28px;font-size:11px;padding-left:2px}
+  .f3-gcap{padding:20px 9px 8px;font-size:12.5px;line-height:1.3}
+  .f3-gcap small{font-size:10.5px;margin-top:2px}
+
+  .f3-ws-thumb{flex:0 0 38%}
+  .f3-gallery.count-4 .f3-ws-thumb,
+  .f3-gallery.count-3-bento .f3-ws-thumb{flex:0 0 38%}
+  .f3-ws-thumb.contain-dark{padding:8px}
+  .f3-ws-thumb.contain-dark img{padding:3px;border-radius:6px}
+  .f3-ws-body{padding:10px 11px;gap:4px}
+  .f3-ws-tag{font-size:10.5px;padding:2px 8px}
+  .f3-ws-title{font-size:13.5px}
+  .f3-ws-metric{font-size:16px}
+  .f3-ws-sub{font-size:11.5px;line-height:1.38}
+  .f3-ws-cta{font-size:11.5px;margin-top:2px}
+  .f3-ws-mini{max-height:40px;padding:3px;border-radius:5px}
+  .f3-ws-mini img{max-height:34px}
+
+  /* Mobile Full-Screen Video & Proof Lightbox */
+  .lightbox{padding:0}
+  .lb-shell{
+    width:100%;height:100%;max-height:100%;
+    border-radius:0;border:0;
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  .lb-close{
+    right:12px;top:max(10px, env(safe-area-inset-top));
+    padding:7px 14px;font-size:13px;
+  }
+  .lb-media{
+    flex:0 0 43dvh;height:43dvh;min-height:220px;max-height:380px;
+    padding:calc(max(10px, env(safe-area-inset-top)) + 34px) 12px 10px;
+    border-right:0;border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .lb-stage-single.is-vid{gap:8px}
+  .lb-stage-single img,.lb-vid-cover-box img,.lb-stage-single video{border-radius:8px}
+  .lb-play-btn{padding:8px 18px;font-size:13.5px;gap:6px}
+  .lb-dur-tag{font-size:11.5px;padding:4px 10px}
+  .lb-dual{gap:8px}
+  .lb-dual-card{padding:8px;border-radius:8px;gap:5px}
+  .lb-dual-card .d-lbl{font-size:10.5px}
+  .lb-dual-card.wx-card .d-imgbox{padding:8px;gap:8px}
+  .lb-wx-kpis{gap:6px}
+  .lb-wx-kpis div{padding:6px;border-radius:6px}
+  .lb-wx-kpis b{font-size:14px}
+  .lb-wx-kpis span{font-size:10px}
+  .lb-profile-stage{padding:12px;gap:10px}
+  .lb-profile-stage img,.lb-profile-stage .lb-wx-kpis{width:96%;max-width:none}
+
+  .lb-info{
+    flex:1;min-height:0;
+    padding:14px 16px calc(max(14px, env(safe-area-inset-bottom)) + 16px);
+    gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .lb-kicker{font-size:11.5px;padding:3px 10px}
+  .lb-title{font-size:17px;padding-right:0;line-height:1.3}
+  .lb-stats{gap:6px}
+  .lb-stats span{font-size:11.5px;padding:4px 10px}
+  .lb-note{font-size:13.5px;line-height:1.62;padding:10px 12px;border-left-width:3px;border-radius:8px}
+  .lb-companion{padding:10px;border-radius:10px;gap:6px}
+  .lb-comp-head{font-size:12px}
+  .lb-comp-head small{font-size:11px}
+  .lb-companion img{max-height:200px;border-radius:6px}
+  .lb-actions{gap:8px;padding-top:4px}
+  .lb-act-play{padding:9px 18px;font-size:13.5px}
+  .lb-act-sec{padding:8px 14px;font-size:12.5px}
+  .lb-proof-zoom{padding:16px;gap:12px}
+  .lb-proof-zoom img{max-width:100%;max-height:78dvh;border-radius:8px}
+  .lb-proof-zoom button{padding:9px 20px;font-size:14px}
+
+  /* ---------- FACE 3: Key Metrics 3D Bar Chart ---------- */
+  .f4-bars-ui{
+    left:10px;right:10px;width:auto;
+    top:calc(max(10px, env(safe-area-inset-top)) + 48px);
+    bottom:auto;height:218px;
+    gap:6px;align-items:end;
+  }
+  .f4-col-lbl{
+    padding-bottom:0 !important;
+    background:rgba(0,22,82,.72);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:10px;padding:6px 4px !important;
+  }
+  .f4-col-lbl:hover{transform:none}
+  .f4-col-lbl b{font-size:14px}
+  .f4-col-lbl span{font-size:10.5px;margin-top:1px}
+  .f4-left{
+    position:absolute;left:0;right:0;
+    top:calc(max(10px, env(safe-area-inset-top)) + 276px);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    width:auto;justify-content:flex-start;
+    padding:8px 16px 24px;gap:12px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .f4-kicker{font-size:11.5px}
+  .f4-title{font-size:22px;line-height:1.22}
+  .f4-desc{font-size:13.5px;line-height:1.6}
+  .f4-cards{gap:8px;margin-top:0}
+  .f4-c{border-radius:10px;padding:10px 8px;text-align:center}
+  .f4-c b{font-size:18px}
+  .f4-c span{font-size:11px;margin-top:3px}
+  .f4-btn{width:100%;text-align:center;padding:11px 16px;font-size:14px;margin-top:2px}
+
+  /* ---------- FACE 4: Spiral Staircase Career Journey ---------- */
+  .f5-step-pill{
+    left:14px;top:calc(max(10px, env(safe-area-inset-top)) + 50px);
+    font-size:11px;padding:4px 10px;
+  }
+  .f5-right{
+    position:absolute;left:0;right:0;
+    top:calc(max(10px, env(safe-area-inset-top)) + 266px);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    width:auto;justify-content:flex-start;
+    padding:8px 16px 24px;gap:10px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .f5-steps-nav{
+    order:-1;gap:6px;margin-top:0;margin-bottom:2px;
+  }
+  .f5-sbtn{padding:6px 11px;font-size:12px}
+  .f5-badge{font-size:12px;gap:8px}
+  .f5-badge b{padding:3px 8px;border-radius:6px}
+  .f5-org{font-size:13px}
+  .f5-title{font-size:19px;line-height:1.28}
+  .f5-pts{gap:8px;font-size:13.5px;line-height:1.6}
+  .f5-pts div{
+    gap:8px;background:rgba(255,255,255,.85);
+    padding:10px 12px;border-radius:10px;border:1px solid rgba(0,33,102,.08);
+  }
+
+  /* ---------- FACE 5: Core Skills & Contact ---------- */
+  .f6-left{
+    position:absolute;left:0;right:0;
+    top:calc(max(10px, env(safe-area-inset-top)) + 48px);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    width:auto;justify-content:flex-start;
+    padding:8px 16px 26px;gap:12px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .f6-title{font-size:23px}
+  .f6-lang-box{
+    grid-template-columns:1fr;gap:10px;
+    border-radius:12px;padding:12px 13px;
+  }
+  .f6-lang-copy{gap:5px}
+  .f6-lang-tag{font-size:11px;padding:3px 9px}
+  .f6-lang-score{font-size:11.5px}
+  .f6-lang-copy b{font-size:15px}
+  .f6-lang-copy p{font-size:13px;line-height:1.55}
+  .f6-ielts-slot{border-radius:10px;padding:9px 10px;gap:10px}
+  .f6-ielts-thumb{flex:0 0 54px;height:72px;border-radius:6px;padding:2px}
+  .f6-ielts-badge{font-size:10.5px;padding:2px 8px}
+  .f6-ielts-slot strong{font-size:13.5px}
+  .f6-ielts-slot span{font-size:11.5px}
+  .f6-skills{grid-template-columns:1fr;gap:8px}
+  .f6-sk{border-radius:12px;padding:11px 13px}
+  .f6-sk small{font-size:11px;margin-bottom:3px}
+  .f6-sk b{font-size:14.5px;margin-bottom:4px}
+  .f6-sk p{font-size:13px;line-height:1.55}
+  .f6-contact{gap:8px;margin-top:2px}
+  .f6-cp{
+    width:100%;text-align:left;
+    border-radius:10px;padding:11px 14px;font-size:14.5px;
+  }
+  .f6-copy-hint{font-size:12px;gap:5px;margin-top:0;padding-left:2px}
+  .f6-copy-hint svg{width:14px;height:14px}
+  .f6-welcome{font-size:13px;line-height:1.55;gap:6px;align-items:flex-start}
+  .f6-welcome i{font-size:14px;margin-top:1px}
+
+  /* Directory Modal */
+  .dir-box{width:92%;border-radius:16px;padding:18px}
+  .dir-head{margin-bottom:12px}
+  .dir-head b{font-size:17px}
+  .dir-head button{padding:6px 12px;font-size:13px}
+  .dir-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .dir-card{border-radius:10px;padding:11px}
+  .dir-card small{font-size:10.5px}
+  .dir-card strong{font-size:14px;margin:3px 0}
+  .dir-card span{font-size:11.5px;line-height:1.35;display:block}
+}
 </style>
 </head>
 <body>
@@ -1619,18 +2071,53 @@ body{
     }
   }
 
-  // Cached viewport width so renderLoop NEVER triggers layout reflow!
-  let cachedW = 728;
+  // Cached viewport dimensions so renderLoop NEVER triggers layout reflow!
+  let cachedW = 728, cachedH = 455, isMobile = false;
+  function updateShadowPos(f){
+    if (isMobile) {
+      const mx = (cachedW * 0.5).toFixed(1);
+      if (f === 0) {
+        shadow.style.transform = `translate3d(${mx}px, ${(cachedH * 0.63).toFixed(1)}px, 0)`; shadow.style.opacity = '1';
+      } else if (f === 1 || f === 5) {
+        shadow.style.opacity = '0';
+      } else if (f === 2) {
+        shadow.style.transform = `translate3d(${mx}px, 274px, 0)`; shadow.style.opacity = '.55';
+      } else if (f === 3) {
+        shadow.style.transform = `translate3d(${mx}px, 266px, 0)`; shadow.style.opacity = '.7';
+      } else if (f === 4) {
+        shadow.style.transform = `translate3d(${mx}px, 268px, 0)`; shadow.style.opacity = '.75';
+      }
+      return;
+    }
+    if (f === 0) {
+      shadow.style.transform = 'translate3d(53.5cqw, 44cqw, 0)'; shadow.style.opacity = '1';
+    } else if (f === 1) {
+      shadow.style.transform = 'translate3d(26cqw, 45.6cqw, 0)'; shadow.style.opacity = '1';
+    } else if (f === 2) {
+      shadow.style.transform = 'translate3d(73cqw, 47.5cqw, 0)'; shadow.style.opacity = '.65';
+    } else if (f === 3) {
+      shadow.style.transform = 'translate3d(71cqw, 49.4cqw, 0)'; shadow.style.opacity = '.8';
+    } else if (f === 4) {
+      shadow.style.transform = 'translate3d(28cqw, 48.8cqw, 0)'; shadow.style.opacity = '.85';
+    } else if (f === 5) {
+      shadow.style.transform = 'translate3d(76cqw, 46.2cqw, 0)'; shadow.style.opacity = '.7';
+    }
+  }
   // Position the 6 local faces of each cubie dynamically when viewport resizes
   function updateCubieFaceOffsets(){
     cachedW = app.clientWidth || 728;
-    const h = (halfUnit * cachedW / 100).toFixed(2);
+    cachedH = app.clientHeight || 455;
+    isMobile = (window.innerWidth <= 820 && window.innerHeight > window.innerWidth) || window.innerWidth <= 640;
+    app.classList.toggle('is-mobile', isMobile);
+    const activeHalf = isMobile ? 7.75 : halfUnit;
+    const h = (activeHalf * cachedW / 100).toFixed(2);
     rig.querySelectorAll('.cf-f').forEach(f => f.style.transform = `translateZ(${h}px)`);
     rig.querySelectorAll('.cf-b').forEach(f => f.style.transform = `rotateY(180deg) translateZ(${h}px)`);
     rig.querySelectorAll('.cf-r').forEach(f => f.style.transform = `rotateY(90deg) translateZ(${h}px)`);
     rig.querySelectorAll('.cf-l').forEach(f => f.style.transform = `rotateY(-90deg) translateZ(${h}px)`);
     rig.querySelectorAll('.cf-t').forEach(f => f.style.transform = `rotateX(90deg) translateZ(${h}px)`);
     rig.querySelectorAll('.cf-d').forEach(f => f.style.transform = `rotateX(-90deg) translateZ(${h}px)`);
+    if (app.dataset.init) updateShadowPos(Number(app.dataset.face || 0));
   }
   updateCubieFaceOffsets();
   window.addEventListener('resize', updateCubieFaceOffsets);
@@ -2715,26 +3202,18 @@ body{
     stairPole.classList.toggle('show', f === 4);
     walker.classList.toggle('show', f === 4);
 
+    updateShadowPos(f);
     if (f === 0) {
-      shadow.style.transform = 'translate3d(53.5cqw, 44cqw, 0)'; shadow.style.opacity = '1';
       targetYaw = -0.58; targetPitch = -0.38;
     } else if (f === 1) {
-      shadow.style.transform = 'translate3d(26cqw, 45.6cqw, 0)'; shadow.style.opacity = '1';
       targetYaw = -0.45; targetPitch = -0.32;
-    } else if (f === 2) {
-      shadow.style.transform = 'translate3d(73cqw, 47.5cqw, 0)'; shadow.style.opacity = '.65';
-    } else if (f === 3) {
-      shadow.style.transform = 'translate3d(71cqw, 49.4cqw, 0)'; shadow.style.opacity = '.8';
     } else if (f === 4) {
-      shadow.style.transform = 'translate3d(28cqw, 48.8cqw, 0)'; shadow.style.opacity = '.85';
       // Always start from Step 01 (上戏编导) and fly the walker in together with the stairs!
       activeStep = 0;
       renderStepText(0);
       walkerEnterStart = performance.now();
       walkerLanded = false;
       walkerInit = false;
-    } else if (f === 5) {
-      shadow.style.transform = 'translate3d(76cqw, 46.2cqw, 0)'; shadow.style.opacity = '.7';
     }
     syncCubieClasses();
   }
@@ -2943,7 +3422,7 @@ body{
       clickSound(620, 0.05);
       const stage = document.getElementById('lb-vid-stage');
       if (!stage) return;
-      stage.innerHTML = `<video id="lb-video-player" controls playsinline poster="${bank(g.key)}" src="${g.videoSrc}"></video>`;
+      stage.innerHTML = `<video id="lb-video-player" controls playsinline webkit-playsinline x5-playsinline poster="${bank(g.key)}" src="${g.videoSrc}"></video>`;
       const v = document.getElementById('lb-video-player');
       const showFallback = () => {
         stopAllVideos();
@@ -3011,16 +3490,20 @@ body{
   function openProjectDetail(pIdx){
     if (typeof pIdx === 'number' && pIdx !== currentProject) selectProject(pIdx);
     projectDetailOpen = true;
+    app.classList.add('detail-open');
     renderProjectDetail(currentProject);
     document.getElementById('f3-overview-left').classList.add('hidden-overview');
     document.getElementById('f3-mosaic-hit').classList.add('hidden-overview');
     document.getElementById('f3-hint').classList.add('hidden-overview');
-    document.getElementById('f3-detail').classList.add('open');
+    const det = document.getElementById('f3-detail');
+    det.classList.add('open');
+    det.scrollTop = 0;
     clickSound(540, 0.06);
   }
 
   function closeProjectDetail(silent=false){
     projectDetailOpen = false;
+    app.classList.remove('detail-open');
     document.getElementById('f3-overview-left').classList.remove('hidden-overview');
     document.getElementById('f3-mosaic-hit').classList.remove('hidden-overview');
     document.getElementById('f3-hint').classList.remove('hidden-overview');
@@ -3144,7 +3627,7 @@ body{
     camPitch += (targetPitch - camPitch) * camLerp;
 
     const u = cachedW / 100; // 1 cqw in px (no DOM reflow!)
-    const gap = 7.45 * u; // cubie spacing
+    const gap = (isMobile ? 16.0 : 7.45) * u; // cubie spacing
     const transElapsed = (now - faceTransStart) * 0.001;
 
     const qCam = qMul(qAxis(1, 0, 0, camPitch), qAxis(0, 1, 0, camYaw));
@@ -3179,9 +3662,22 @@ body{
         }
 
         const wp = rotVec([lx, ly, lz], qCam);
-        const cx = currentFace === 0 ? 3.5 * u : -24.5 * u;
-        const cy = (currentFace === 0 ? -3.0 : 1.5) * u + Math.sin(idleTime * 1.6) * 0.45 * u;
-        const scale = currentFace === 0 ? 0.94 : 0.86;
+        let cx, cy, scale;
+        if (isMobile) {
+          cx = 0;
+          if (currentFace === 0) {
+            // Center cube cleanly between top identity header (~205px) and bottom controls (~170px)
+            cy = 18 + Math.sin(idleTime * 1.6) * 4;
+            scale = Math.min(0.86, (cachedH * 0.25) / (3 * 16.0 * u));
+          } else {
+            cy = -cachedH * 0.28 + Math.sin(idleTime * 1.6) * 3;
+            scale = 0.55;
+          }
+        } else {
+          cx = currentFace === 0 ? 3.5 * u : -24.5 * u;
+          cy = (currentFace === 0 ? -3.0 : 1.5) * u + Math.sin(idleTime * 1.6) * 0.45 * u;
+          scale = currentFace === 0 ? 0.94 : 0.86;
+        }
         const assembledPos = [cx + wp[0]*scale, cy + wp[1]*scale, wp[2]*scale];
         const assembledQ = qMul(qCam, qLocal);
 
@@ -3210,7 +3706,21 @@ body{
         const waveDelay = ((c.ox + 1) * 0.055 + (c.oy + 1) * 0.045);
         if (c.oz === 1) {
           if (transElapsed >= waveDelay) c.flipExtra *= 0.86;
-          if (projectDetailOpen) {
+          if (isMobile) {
+            const tileStep = 17.4 * u;
+            const arcP = clamp01((transElapsed - waveDelay) / 0.58);
+            const flutter = Math.sin(arcP * Math.PI);
+            const wx = c.ox * tileStep;
+            const wy = (-cachedH * 0.5 + 170) + c.oy * tileStep - flutter * (6 + c.oy * 3) * u;
+            const wz = 18 + flutter * 90;
+            const qTile = qMul(
+              qAxis(0, 1, 0, Math.sin(idleTime + c.ox*0.4)*0.03 + c.flipExtra),
+              qAxis(1, 0, 0, 0.04 + flutter * 0.22 * (c.oy || 0.6))
+            );
+            tPos = [wx, wy, wz];
+            tQ = qTile;
+            tSc = [1.05, 1.05, 0.24];
+          } else if (projectDetailOpen) {
             const stepX = 18.6 * u;
             const stepY = 14.5 * u;
             tPos = [-16.8 * u + c.ox * stepX, 0.5 * u + c.oy * stepY, -30];
@@ -3233,10 +3743,16 @@ body{
           }
         } else {
           // Remaining 18 cubies sweep cleanly behind into dark obsidian depth
-          const bx = projectDetailOpen ? -16.8 * u : 23.5 * u;
-          tPos = [bx + c.ox * 9 * u, 0.8 * u + c.oy * 9 * u, -170 + c.oz * 35];
-          tQ = qAxis(0, 1, 0, projectDetailOpen ? 0 : -0.14);
-          tSc = [0.62, 0.62, 0.2];
+          if (isMobile) {
+            tPos = [c.ox * 16 * u, (-cachedH * 0.5 + 170) + c.oy * 16 * u, -170 + c.oz * 35];
+            tQ = qAxis(0, 1, 0, 0);
+            tSc = [0.5, 0.5, 0.16];
+          } else {
+            const bx = projectDetailOpen ? -16.8 * u : 23.5 * u;
+            tPos = [bx + c.ox * 9 * u, 0.8 * u + c.oy * 9 * u, -170 + c.oz * 35];
+            tQ = qAxis(0, 1, 0, projectDetailOpen ? 0 : -0.14);
+            tSc = [0.62, 0.62, 0.2];
+          }
         }
 
       } else if (currentFace === 3) {
@@ -3244,18 +3760,34 @@ body{
         if (k < BAR_MAP.length) {
           const {b, h} = BAR_MAP[k];
           const isHi = (activeBar === b);
-          const colX = (8.5 + b * 11.4) * u;
-          const lift = isHi ? Math.sin(idleTime * 6 + h * 0.4) * 0.45 * u - 1.2 * u : 0;
-          const colY = (19.5 - h * 3.55) * u + lift;
-          const colZ = (b - 1.5) * 8;
-          tPos = [colX, colY, colZ];
-          tQ = qMul(qAxis(1, 0, 0, -0.32), qAxis(0, 1, 0, -0.42));
-          tSc = [0.68, 0.46, 0.68];
+          if (isMobile) {
+            const colX = (-1.5 + b) * 21.5 * u;
+            const lift = isHi ? Math.sin(idleTime * 6 + h * 0.4) * 3 - 8 : 0;
+            const colY = (-cachedH * 0.5 + 212) - h * 17 + lift;
+            const colZ = (b - 1.5) * 6;
+            tPos = [colX, colY, colZ];
+            tQ = qMul(qAxis(1, 0, 0, -0.32), qAxis(0, 1, 0, -0.36));
+            tSc = [0.44, 0.26, 0.44];
+          } else {
+            const colX = (8.5 + b * 11.4) * u;
+            const lift = isHi ? Math.sin(idleTime * 6 + h * 0.4) * 0.45 * u - 1.2 * u : 0;
+            const colY = (19.5 - h * 3.55) * u + lift;
+            const colZ = (b - 1.5) * 8;
+            tPos = [colX, colY, colZ];
+            tQ = qMul(qAxis(1, 0, 0, -0.32), qAxis(0, 1, 0, -0.42));
+            tSc = [0.68, 0.46, 0.68];
+          }
         } else {
           const sp = k - BAR_MAP.length;
-          tPos = [(10 + sp * 11) * u, -24 * u + Math.sin(idleTime * 2 + sp) * 1.4 * u, -40];
-          tQ = qMul(qAxis(1, 0, 0, idleTime * 0.7 + sp), qAxis(0, 1, 0, idleTime * 0.9));
-          tSc = [0.24, 0.24, 0.24];
+          if (isMobile) {
+            tPos = [(-1.5 + sp) * 20 * u, -cachedH * 0.5 + 78 + Math.sin(idleTime * 2 + sp) * 6, -40];
+            tQ = qMul(qAxis(1, 0, 0, idleTime * 0.7 + sp), qAxis(0, 1, 0, idleTime * 0.9));
+            tSc = [0.16, 0.16, 0.16];
+          } else {
+            tPos = [(10 + sp * 11) * u, -24 * u + Math.sin(idleTime * 2 + sp) * 1.4 * u, -40];
+            tQ = qMul(qAxis(1, 0, 0, idleTime * 0.7 + sp), qAxis(0, 1, 0, idleTime * 0.9));
+            tSc = [0.24, 0.24, 0.24];
+          }
         }
 
       } else if (currentFace === 4) {
@@ -3264,21 +3796,29 @@ body{
           const stepGroup = Math.floor(k / 3); // 0..4 matches 5 career steps!
           const isAct = (stepGroup === activeStep && k % 3 === 1);
           const ang = k * 0.40 + stairRotBase;
-          const rad = 8.4 * u;
-          const localY = (14.5 - k * 2.15) * u;
-          const sx = Math.sin(ang) * rad;
-          const sz = Math.cos(ang) * rad;
-          const tilted = rotVec([sx, localY, sz], qStairCam);
-
-          tPos = [-22 * u + tilted[0], 1.5 * u + tilted[1], tilted[2]];
-          tQ = qMul(qStairCam, qAxis(0, 1, 0, ang));
-          tSc = [0.58, 0.22, 1.25];
-
-          if (isAct) {
-            walkerTarget = [tPos[0], tPos[1] - 1.2 * u, tPos[2]];
+          if (isMobile) {
+            const rad = 14.5 * u;
+            const localY = 74 - k * 10.6;
+            const sx = Math.sin(ang) * rad;
+            const sz = Math.cos(ang) * rad;
+            const tilted = rotVec([sx, localY, sz], qStairCam);
+            tPos = [tilted[0], (-cachedH * 0.5 + 182) + tilted[1], tilted[2]];
+            tQ = qMul(qStairCam, qAxis(0, 1, 0, ang));
+            tSc = [0.38, 0.14, 0.84];
+            if (isAct) walkerTarget = [tPos[0], tPos[1] - 6, tPos[2]];
+          } else {
+            const rad = 8.4 * u;
+            const localY = (14.5 - k * 2.15) * u;
+            const sx = Math.sin(ang) * rad;
+            const sz = Math.cos(ang) * rad;
+            const tilted = rotVec([sx, localY, sz], qStairCam);
+            tPos = [-22 * u + tilted[0], 1.5 * u + tilted[1], tilted[2]];
+            tQ = qMul(qStairCam, qAxis(0, 1, 0, ang));
+            tSc = [0.58, 0.22, 1.25];
+            if (isAct) walkerTarget = [tPos[0], tPos[1] - 1.2 * u, tPos[2]];
           }
         } else {
-          tPos = [-22 * u, 16 * u, -20];
+          tPos = [isMobile ? 0 : -22 * u, isMobile ? -cachedH * 0.5 + 240 : 16 * u, -20];
           tQ = qStairCam;
           tSc = [0.02, 0.02, 0.02];
         }
@@ -3287,8 +3827,12 @@ body{
         // ---- FACE 05: EXPLODED FLOATING 3D CUBE ON RIGHT + SKILLS & CONTACT ON LEFT ----
         const expGap = gap * (1.28 + Math.sin(idleTime * 1.8 + k * 0.3) * 0.06);
         const wp = rotVec([c.ox * expGap, c.oy * expGap, c.oz * expGap], qCam);
-        const pulse = (k % 4 === hotHighlight) ? 1.04 : 0.72;
-        tPos = [26 * u + wp[0]*0.72, 1.5 * u + wp[1]*0.72, wp[2]*0.72];
+        const pulse = (k % 4 === hotHighlight) ? (isMobile ? 0.68 : 1.04) : (isMobile ? 0.48 : 0.72);
+        if (isMobile) {
+          tPos = [wp[0]*0.55, -cachedH * 0.1 + wp[1]*0.55, wp[2]*0.55];
+        } else {
+          tPos = [26 * u + wp[0]*0.72, 1.5 * u + wp[1]*0.72, wp[2]*0.72];
+        }
         tQ = qMul(qCam, qAxis(0, 1, 0, (k % 4 === hotHighlight) ? idleTime * 0.8 : 0));
         tSc = [pulse, pulse, pulse];
       }
@@ -3366,10 +3910,10 @@ body{
   });
   hit.addEventListener('pointerup', () => { dragging = false; });
 
-  /* ---------- Mouse Wheel Face Switching (debounced cleanly) ---------- */
+  /* ---------- Mouse Wheel Face Switching (debounced cleanly; disabled on mobile scroll) ---------- */
   let wheelLock = 0;
   app.addEventListener('wheel', e => {
-    if (projectDetailOpen || document.getElementById('lightbox').classList.contains('open')) return;
+    if (isMobile || projectDetailOpen || document.getElementById('lightbox').classList.contains('open')) return;
     if (Math.abs(e.deltaY) < 18) return;
     e.preventDefault();
     const now = performance.now();
@@ -3457,12 +4001,14 @@ body{
 
   document.querySelectorAll('#f4-bars-ui .f4-col-lbl').forEach(el => {
     const idx = Number(el.dataset.bar);
-    el.addEventListener('pointerenter', () => {
+    el.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return;
       activeBar = idx;
       syncCubieClasses();
       document.getElementById('f4-desc').textContent = BAR_INFO[lang][idx];
     });
-    el.addEventListener('pointerleave', () => {
+    el.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'touch') return;
       activeBar = -1;
       syncCubieClasses();
       document.getElementById('f4-desc').textContent = I18N[lang].f4DescDefault;
